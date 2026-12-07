@@ -2,6 +2,8 @@
 
 그릇, 천, 나무 도구를 파는 온라인 편집숍을 가정하고 만든 쇼핑몰 화면 묶음입니다. **가상의 가게**이고 상호·주소·전화번호·가격은 모두 예시입니다. 주문·결제·로그인·회원가입은 실제로 처리되지 않습니다.
 
+**사이트 보기: https://larder-six-gamma.vercel.app** (첫 화면은 화면 목록입니다. [상품 목록 바로 가기](https://larder-six-gamma.vercel.app/products.html))
+
 ![상품 목록](docs/products-1280.jpg)
 
 ## 무엇을 만들었나
