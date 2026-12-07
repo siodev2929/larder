@@ -462,14 +462,14 @@
     <section class="section guide__group" id="g-empty" aria-labelledby="g-empty-title">
       <h2 class="section__title" id="g-empty-title">빈 상태</h2>
       <p class="guide__classes"><code>.empty</code></p>
-      {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }) }}
+      {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'index.html' }) }}
     </section>
 
     {# ---------- 경로 ---------- #}
     <section class="section guide__group" id="g-breadcrumb" aria-labelledby="g-breadcrumb-title">
       <h2 class="section__title" id="g-breadcrumb-title">경로</h2>
       <p class="guide__classes"><code>.breadcrumb</code> <code>&lt;nav aria-label="현재 위치"&gt;</code></p>
-      {{ breadcrumb([{ label: '상품', href: 'products.html' }, { label: sample.category, href: 'products.html?cat=' + sample.category }]) }}
+      {{ breadcrumb([{ label: '상품', href: 'index.html' }, { label: sample.category, href: 'index.html?cat=' + sample.category }]) }}
     </section>
 
     {# ---------- 정보 목록 ---------- #}

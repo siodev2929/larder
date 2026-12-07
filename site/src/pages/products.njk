@@ -1,4 +1,7 @@
-{#- 상품 목록 (설계서 6-1)
+---
+output: index.html
+---
+{#- 상품 목록 (설계서 6-1). 사이트 첫 화면이라 index.html 로 나온다(위 front-matter).
     - 처음 순서는 "신상품순"(addedAt 내림차순). 스크립트(60-products.js)가 분류·정렬을 바꾸고 ?cat= 으로 시작 분류를 정한다.
     - 스크립트가 없으면 필터·정렬이 숨고 전체가 이 순서대로 보인다(제목·소개도 "전체 상품").
     - 머리: h1(분류 이름) + 개수 + 소개 한 줄. 분류를 바꾸면 셋 다 바뀐다(2차 개선 U4). -#}
@@ -37,5 +40,5 @@
   {% endfor %}
 </ul>
 
-{{ empty('이 분류에는 지금 상품이 없습니다.', { label: '전체 상품 보기', href: 'products.html', attrs: { 'data-filter-reset': true } }, { id: 'products-empty', hidden: true }) }}
+{{ empty('이 분류에는 지금 상품이 없습니다.', { label: '전체 상품 보기', href: 'index.html', attrs: { 'data-filter-reset': true } }, { id: 'products-empty', hidden: true }) }}
 {% endblock %}

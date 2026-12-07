@@ -1,11 +1,12 @@
-{#- 문서용 헤더 (6-10): "라더 퍼블리싱 프리뷰" + 인덱스/가이드 링크. 화면에서 docNav = 'index' | 'guide' -#}
+{#- 문서용 헤더 (6-10): 워드마크(상품 목록으로) + 상품 목록 / 가이드 / 사진 출처 링크. 화면에서 docNav = 'guide' -#}
 <header class="doc-header">
   <div class="container doc-header__inner">
-    <a class="doc-header__title" href="index.html">라더 퍼블리싱 프리뷰</a>
+    <a class="doc-header__title" href="index.html">{{ site.name }}</a>
     <nav aria-label="문서 메뉴">
       <ul class="doc-header__nav">
-        <li><a class="doc-header__link" href="index.html"{{ ' aria-current="page"' | safe if docNav == 'index' }}>인덱스</a></li>
+        <li><a class="doc-header__link" href="index.html">상품 목록</a></li>
         <li><a class="doc-header__link" href="guide.html"{{ ' aria-current="page"' | safe if docNav == 'guide' }}>가이드</a></li>
+        <li><a class="doc-header__link" href="credits.html">사진 출처</a></li>
       </ul>
     </nav>
   </div>

@@ -1,4 +1,4 @@
-/* 상품 목록 products.html: 분류 필터 + 정렬 줄. 그리드는 components/product-card.css 의 .product-grid */
+/* 상품 목록 index.html(src/pages/products.njk): 분류 필터 + 정렬 줄. 그리드는 components/product-card.css 의 .product-grid */
 .products-bar {
   display: flex;
   flex-wrap: wrap;

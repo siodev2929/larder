@@ -11,10 +11,10 @@ npm run check   # html-validate 로 dist/*.html 검사 (오류 0 이어야 함)
 
 ## 화면 추가
 
-`src/pages/이름.njk` 를 만들면 `dist/이름.html` 이 나온다. `_` 로 시작하는 파일은 건너뛴다.
+`src/pages/이름.njk` 를 만들면 `dist/이름.html` 이 나온다. `_` 로 시작하는 파일은 건너뛴다. 다른 이름으로 내려면 맨 위 front-matter 에 `output: 파일.html` 을 적는다. 상품 목록 `products.njk` 가 이렇게 `index.html`(사이트 첫 화면)로 나온다.
 
 ```njk
-{% extends "layouts/base.njk" %}      {# 쇼핑몰 화면. 인덱스·가이드 같은 문서는 layouts/doc.njk #}
+{% extends "layouts/base.njk" %}      {# 쇼핑몰 화면. 컴포넌트 가이드 같은 문서는 layouts/doc.njk #}
 {% set title = "장바구니" %}           {# <title>장바구니 | LARDER</title> (title 은 한글 그대로, h1 은 영문 CART) #}
 {% set nav = "cart" %}                 {# 헤더 현재 위치: 전체 | 분류 이름 | notices | login | mypage | cart #}
 {% set bodyClass = "has-bottom-bar" %} {# 640 미만 아래 붙는 줄이 있는 화면만 #}
@@ -100,8 +100,8 @@ outputPaged: notices-{n}.html
 {% from "components/modal.njk" import modal %}          {% call modal('cart-added', '장바구니에 담았습니다', actions) %}…{% endcall %}
 {% from "components/table.njk" import table %}          {{ table({ caption: '공지사항', head: ['분류', '제목', '날짜'], rows: rows, stack: true }) }}
 {% from "components/notice-bar.njk" import noticeBar %} {{ noticeBar('배송비 무료입니다.', { live: true }) }}
-{% from "components/empty.njk" import empty %}          {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }) }}
-{% from "components/breadcrumb.njk" import breadcrumb %} {{ breadcrumb([{ label: '상품', href: 'products.html' }, { label: '그릇' }]) }}
+{% from "components/empty.njk" import empty %}          {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'index.html' }) }}
+{% from "components/breadcrumb.njk" import breadcrumb %} {{ breadcrumb([{ label: '상품', href: 'index.html' }, { label: '그릇' }]) }}
 {% from "components/desc-list.njk" import descList %}   {{ descList([{ term: '크기', desc: product.size }]) }}
 {% from "components/bottom-bar.njk" import bottomBar %} {% call bottomBar({ price: product.price | won }) %}…{% endcall %}
 {% from "components/icon.njk" import icon %}            {{ icon('close') }} / {{ icon('cart', 'icon--thin') }}
@@ -113,7 +113,7 @@ outputPaged: notices-{n}.html
 
 옵션 전체는 각 매크로 파일 맨 위 주석에 있다.
 
-헤더(`partials/header.njk`): 가운데는 상품 분류만(`전체` · 분류 4개, `전체`는 `products.html`이고 `?cat=` 이 없을 때 현재), 오른쪽은 `NOTICE` 글자 링크(1024 이상) → 계정 아이콘 → 장바구니 아이콘. 1024 미만 메뉴는 `SHOP` 묶음(분류 5개)과 선 아래 `NOTICE` · `LOGIN`(로그인한 화면은 `LOGOUT`) · `MY PAGE`. 스크립트가 없으면 1024 미만 헤더 아래 링크 줄에 분류 5개, 세로선 뒤 `NOTICE`.
+헤더(`partials/header.njk`): 가운데는 상품 분류만(`전체` · 분류 4개, `전체`는 `index.html`이고 `?cat=` 이 없을 때 현재), 오른쪽은 `NOTICE` 글자 링크(1024 이상) → 계정 아이콘 → 장바구니 아이콘. 1024 미만 메뉴는 `SHOP` 묶음(분류 5개)과 선 아래 `NOTICE` · `LOGIN`(로그인한 화면은 `LOGOUT`) · `MY PAGE`. 스크립트가 없으면 1024 미만 헤더 아래 링크 줄에 분류 5개, 세로선 뒤 `NOTICE`.
 
 표기: 시스템 이름표는 영문 대문자(`NEW` `SOLD OUT` `NOTICE` `LOGIN` `LOGOUT` `MY PAGE` `CART`, 해당 화면 h1 포함), 문장·상품·분류 이름·`<title>`·aria-label·폼 이름표·버튼(SOLD OUT 제외)·공지 분류 배지는 한글. 모달은 아무 요소에 `data-modal-open="모달id"` 를 붙이면 열린다. 데모 모달 id 는 `demo-modal`(모든 쇼핑몰 화면에 들어 있음).
 

@@ -95,13 +95,13 @@
       <div data-order-actions>
         {{ button('주문하기', { block: true, disabled: subtotal == 0, attrs: { 'data-modal-open': 'demo-modal', 'data-cart-order': true } }) }}
       </div>
-      {{ button('계속 둘러보기', { variant: 'text', href: 'products.html', cls: 'cart-summary__more' }) }}
+      {{ button('계속 둘러보기', { variant: 'text', href: 'index.html', cls: 'cart-summary__more' }) }}
     </div>
   </aside>
 </div>
 {% endif %}
 
-{{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }, { id: 'cart-empty', hidden: lines.length > 0 }) }}
+{{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'index.html' }, { id: 'cart-empty', hidden: lines.length > 0 }) }}
 {% endblock %}
 
 {% block after %}

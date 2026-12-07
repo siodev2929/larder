@@ -2,23 +2,23 @@
 
 그릇, 천, 나무 도구를 파는 온라인 편집숍을 가정하고 만든 쇼핑몰 화면 묶음입니다. **가상의 가게**이고 상호·주소·전화번호·가격은 모두 예시입니다. 주문·결제·로그인·회원가입은 실제로 처리되지 않습니다.
 
-**사이트 보기: https://larder-six-gamma.vercel.app** (첫 화면은 화면 목록입니다. [상품 목록 바로 가기](https://larder-six-gamma.vercel.app/products.html))
+**사이트 보기: https://larder-six-gamma.vercel.app**
 
 ![상품 목록](docs/products-1280.jpg)
 
 ## 무엇을 만들었나
 
-개발팀이 받아서 바로 붙일 수 있는 정적 HTML/CSS/JS입니다. 화면 틀 8종에 상태 화면과 가이드를 더해 결과물은 HTML 36장입니다.
+개발팀이 받아서 바로 붙일 수 있는 정적 HTML/CSS/JS입니다. 화면 틀 8종에 상태 화면과 가이드를 더해 결과물은 HTML 35장입니다.
 
 | 화면 | 파일 |
 |---|---|
-| 상품 목록 (분류·정렬) | `products.html` |
+| 상품 목록 (분류·정렬) | `index.html` |
 | 상품 상세 12종 (품절 상태 포함) | `product-p01.html` … |
 | 장바구니, 빈 장바구니 | `cart.html`, `cart-empty.html` |
 | 로그인, 회원가입 | `login.html`, `signup.html` |
 | 마이페이지 (주문 내역) | `mypage.html` |
 | 공지사항 목록·상세 13건 | `notices.html`, `notice-1.html` … |
-| 화면 목록, 컴포넌트 가이드, 사진 출처 | `index.html`, `guide.html`, `credits.html` |
+| 컴포넌트 가이드, 사진 출처 | `guide.html`, `credits.html` |
 
 | 상품 상세 | 장바구니 |
 |---|---|
@@ -65,7 +65,7 @@ cd site && npm install
 npm run build && node serve.mjs
 ```
 
-http://localhost:3240/index.html 에서 모든 화면으로 갈 수 있습니다. 빌드는 사진 크기를 줄일 때 macOS의 `sips`를 씁니다.
+http://localhost:3240/ 에서 엽니다. 가이드와 사진 출처는 푸터 맨 아래에 링크가 있습니다. 빌드는 사진 크기를 줄일 때 macOS의 `sips`를 씁니다.
 
 ## 제작
 

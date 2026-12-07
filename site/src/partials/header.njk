@@ -11,8 +11,8 @@
 {% from "components/icon.njk" import icon %}
 {% from "components/announce-bar.njk" import announceBar %}
 {% set cartCount = (cart.items | length) if (cart and cart.items) else 0 %}
-{% set menu = [{ label: '전체', href: 'products.html', key: '전체' }] %}
-{% for c in site.categories %}{% set _ = menu.push({ label: c, href: 'products.html?cat=' + c, key: c }) %}{% endfor %}
+{% set menu = [{ label: '전체', href: 'index.html', key: '전체' }] %}
+{% for c in site.categories %}{% set _ = menu.push({ label: c, href: 'index.html?cat=' + c, key: c }) %}{% endfor %}
 {% if loggedIn %}
   {% set account = { label: '마이페이지', href: 'mypage.html', current: nav == 'mypage' } %}
 {% else %}
@@ -22,7 +22,7 @@
 {% if site.announce %}{{ announceBar(site.announce) }}{% endif %}
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="site-header__wordmark" href="products.html">{{ site.name }}</a>
+    <a class="site-header__wordmark" href="index.html">{{ site.name }}</a>
     <nav class="site-header__nav" aria-label="주 메뉴">
       <ul class="site-header__menu">
         {% for m in menu %}

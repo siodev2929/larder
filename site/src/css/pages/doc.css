@@ -1,14 +1,4 @@
-/* 인덱스·가이드·사진 출처 화면 공통 */
-.doc-list {
-  padding-left: var(--space-6);
-  list-style: square;
-}
-
-.doc-list > li + li {
-  margin-top: var(--space-2);
-}
-
-.doc-list code,
+/* 가이드·사진 출처 화면 공통 */
 .table code {
   white-space: nowrap;
 }

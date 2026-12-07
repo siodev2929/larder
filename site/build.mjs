@@ -4,6 +4,7 @@
 //
 // 규칙 요약 (자세한 것은 README.md)
 // - src/pages/*.njk          → dist/<같은 이름>.html  (이름이 _ 로 시작하는 파일은 건너뜀)
+//     한 장짜리도 front-matter 에 output: index.html 처럼 적으면 그 이름으로 나옴 (상품 목록 products.njk → index.html)
 // - 틀 하나로 여러 장 만들기  → .njk 맨 위 front-matter (--- 사이)
 //     each: products            데이터 경로(전역 변수 이름, 점 표기 가능)
 //     as: product               틀 안에서 한 건을 부를 이름
@@ -336,7 +337,7 @@ function renderPages(env, data) {
         });
       }
     } else {
-      emit(f.replace(/\.njk$/, '.html'), {});
+      emit(meta?.output || f.replace(/\.njk$/, '.html'), {});
     }
   }
   return written;

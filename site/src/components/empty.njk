@@ -1,5 +1,5 @@
 {#- 빈 상태 .empty: 한 줄 설명 + 버튼 하나
-    호출: {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }) }}
+    호출: {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'index.html' }) }}
     btn: { label, href, variant(기본 solid), attrs }. opts.id · opts.hidden(처음엔 숨겨 두고 스크립트가 보일 때) -#}
 {% from "components/button.njk" import button %}
 {% macro empty(text, btn=null, opts={}) %}

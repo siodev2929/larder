@@ -51,7 +51,7 @@ output: product-{id}.html
 {% endif %}
 
 {% block content %}
-{{ breadcrumb([{ label: '상품', href: 'products.html' }, { label: product.category, href: 'products.html?cat=' + product.category }]) }}
+{{ breadcrumb([{ label: '상품', href: 'index.html' }, { label: product.category, href: 'index.html?cat=' + product.category }]) }}
 
 <div class="product" data-product data-price="{{ product.price }}" data-name="{{ product.name }}" data-in-cart="{{ inCart | dump }}"{{ ' data-soldout' if product.soldOut }}>
   <div class="product__gallery">
