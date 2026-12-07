@@ -1,0 +1,50 @@
+/* 셀렉트 .select: 기본 <select>에 꺾쇠만 얹음 */
+.select {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.select__label {
+  font-weight: var(--weight-medium);
+}
+
+.select__box {
+  position: relative;
+}
+
+.select__input {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-12) 0 var(--space-4);
+  border: var(--line-w) solid var(--color-line-strong);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  appearance: none;
+  cursor: pointer;
+}
+
+.select__input:focus {
+  border-color: var(--color-ink);
+}
+
+.select__input:disabled {
+  border-color: var(--color-line);
+  background: var(--color-well);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.select__icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.select--sm .select__input {
+  height: var(--control-h-sm);
+  font-size: var(--text-sm);
+}

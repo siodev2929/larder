@@ -1,0 +1,20 @@
+{#- 셀렉트 .select
+    호출: {{ select({ id: 'sort', label: '정렬', labelHidden: true, options: [{ value: 'new', label: '신상품순' }, '낮은 가격순'] }) }}
+    옵션: id(필수) · name · label · labelHidden(화면에서 숨기고 스크린리더에 읽힘) · options 문자열 또는 { value, label } · selected 값
+          disabled · size 'sm' · attrs · cls -#}
+{% from "components/icon.njk" import icon %}
+{% macro select(o) %}
+<div class="select{{ ' select--sm' if o.size == 'sm' }}{{ ' ' + o.cls if o.cls }}">
+  <label class="select__label{{ ' sr-only' if o.labelHidden }}" for="{{ o.id }}">{{ o.label }}</label>
+  <div class="select__box">
+    <select class="select__input" id="{{ o.id }}" name="{{ o.name or o.id }}"{{ ' disabled' if o.disabled }}{{ o.attrs | attrs }}>
+      {% for opt in o.options %}
+      {% set v = opt.value if opt.value is defined else opt %}
+      {% set l = opt.label if opt.label is defined else opt %}
+      <option value="{{ v }}"{{ ' selected' if v == o.selected }}>{{ l }}</option>
+      {% endfor %}
+    </select>
+    {{ icon('chevron-down', 'select__icon') }}
+  </div>
+</div>
+{% endmacro %}

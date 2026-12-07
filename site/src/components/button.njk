@@ -1,0 +1,15 @@
+{#- 버튼 .btn
+    호출: {{ button('장바구니 담기', { variant: 'line' }) }}
+    옵션: variant 'solid'|'line'|'text' (기본 solid) · size 'sm' · block true · href(있으면 <a>) · type(기본 button)
+          disabled true (button은 disabled, 링크는 aria-disabled 로 href 제거) · cls 추가 클래스 · attrs { 'data-modal-open': 'demo-modal' } · icon 아이콘 이름 -#}
+{% from "components/icon.njk" import icon as _icon %}
+{% macro button(label, opts={}) %}
+{%- set cls = 'btn btn--' + (opts.variant or 'solid') + (' btn--sm' if opts.size == 'sm') + (' btn--block' if opts.block) + (' ' + opts.cls if opts.cls) -%}
+{%- if opts.href and not opts.disabled -%}
+<a class="{{ cls }}" href="{{ opts.href }}"{{ opts.attrs | attrs }}>{{ _icon(opts.icon) if opts.icon }}{{ label }}</a>
+{%- elif opts.href -%}
+<a class="{{ cls }}" role="link" aria-disabled="true"{{ opts.attrs | attrs }}>{{ label }}</a>
+{%- else -%}
+<button class="{{ cls }}" type="{{ opts.type or 'button' }}"{{ ' disabled' if opts.disabled }}{{ opts.attrs | attrs }}>{{ _icon(opts.icon) if opts.icon }}{{ label }}</button>
+{%- endif -%}
+{% endmacro %}

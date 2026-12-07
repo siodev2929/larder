@@ -1,0 +1,17 @@
+{#- 체크박스·라디오 .check (줄 전체가 눌림, 2.75rem)
+    호출: {{ check({ id: 'keep-login', name: 'keep', label: '로그인 상태 유지' }) }}
+          {{ check({ type: 'radio', id: 'pay-card', name: 'pay', value: 'card', label: '카드', checked: true }) }}
+    옵션: type 'checkbox'|'radio' · id(필수) · name · value · label · checked · disabled · required · attrs · cls
+          aside 줄 오른쪽에 둘 HTML(예: "내용 보기" 글자 버튼). caller 로도 넘길 수 있음:
+          {% call check({...}) %}{{ button('내용 보기', { variant: 'text', size: 'sm' }) }}{% endcall %} -#}
+{% macro check(o) %}
+<div class="check{{ ' ' + o.cls if o.cls }}">
+  <input class="check__input" type="{{ o.type or 'checkbox' }}" id="{{ o.id }}" name="{{ o.name or o.id }}"{% if o.value %} value="{{ o.value }}"{% endif %}{{ ' checked' if o.checked }}{{ ' disabled' if o.disabled }}{{ ' required' if o.required }}{{ o.attrs | attrs }}>
+  <label class="check__label" for="{{ o.id }}">{{ o.label }}</label>
+  {% if caller %}
+  <span class="check__aside">{{ caller() }}</span>
+  {% elif o.aside %}
+  <span class="check__aside">{{ o.aside | safe }}</span>
+  {% endif %}
+</div>
+{% endmacro %}

@@ -1,0 +1,96 @@
+/* 쇼핑몰 푸터 .site-footer: well 바탕, 네 칸(소개 / 쇼핑 안내 / 고객센터 / 사업자) + 맨 아래 데모 표기 줄
+   칸 수: 640 미만 1칸 / 640~1023 2칸 / 1024 이상 4칸 */
+.site-footer {
+  margin-top: auto;
+  padding-block: var(--space-12) var(--space-8);
+  background: var(--color-well);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.site-footer__cols {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 640px) {
+  .site-footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--grid-gap);
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-footer__cols {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.site-footer__wordmark {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-wordmark);
+  line-height: 1;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wordmark);
+}
+
+.site-footer__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+}
+
+.site-footer__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+}
+
+.site-footer a {
+  color: var(--color-ink);
+}
+
+/* 고객센터·쇼핑 안내: 링크의 터치 높이에 맞춰 글자 줄도 같은 최소 높이로 둬 줄 간격을 고르게 */
+.site-footer__cs li,
+.site-footer__guide li {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.site-footer__contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.site-footer__biz {
+  color: var(--color-muted);
+  font-style: normal;
+}
+
+/* 사업자 표기: 칸이 좁아(4칸·2칸) 항목마다 한 줄 */
+.site-footer__biz-item {
+  display: block;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: var(--line-w) solid var(--color-line);
+  color: var(--color-muted);
+}
+
+.site-footer__bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}

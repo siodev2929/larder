@@ -1,0 +1,15 @@
+{#- 장바구니 빈 상태 (설계서 6-3). cart.html 에서 전부 지웠을 때와 같은 모습을 따로 한 장으로 둔다.
+    헤더 장바구니 수량이 0 으로 나오도록 이 화면에서는 cart 를 빈 목록으로 바꿔 둔다. -#}
+{% extends "layouts/base.njk" %}
+{% from "components/empty.njk" import empty %}
+{% set title = "장바구니" %}
+{% set nav = "cart" %}
+{% set cart = { items: [] } %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-head__title title-en">CART</h1>
+</div>
+
+{{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }) }}
+{% endblock %}

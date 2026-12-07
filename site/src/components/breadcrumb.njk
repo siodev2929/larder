@@ -1,0 +1,18 @@
+{#- 경로 .breadcrumb: "상품 > 그릇", <nav aria-label="현재 위치">
+    호출: {{ breadcrumb([{ label: '상품', href: 'products.html' }, { label: '그릇', href: 'products.html?cat=그릇' }]) }}
+    href 가 없는 마지막 칸은 현재 위치(aria-current="page"). -#}
+{% macro breadcrumb(items) %}
+<nav class="breadcrumb" aria-label="현재 위치">
+  <ol class="breadcrumb__list">
+    {% for it in items %}
+    <li class="breadcrumb__item">
+      {% if it.href %}
+      <a class="breadcrumb__link" href="{{ it.href }}">{{ it.label }}</a>
+      {% else %}
+      <span class="breadcrumb__current" aria-current="page">{{ it.label }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endmacro %}

@@ -1,0 +1,90 @@
+/* 접이식 안내 .disclosure: <details>/<summary>, 줄 전체가 눌림(2.75rem 이상), 오른쪽 꺾쇠는 열리면 위를 향함.
+   이어 붙이면 위아래 선이 겹치지 않고 한 줄로 이어진다.
+   움직임(M5): 내용(::details-content)이 높이 0 → 자기 높이로 펼쳐짐(interpolate-size), 꺾쇠는 같은 시간 180도 회전.
+   열림 240ms / 닫힘 180ms, --ease-out. ::details-content·interpolate-size 를 모르는 브라우저는 즉시 열고 닫힌다(스크립트 없음).
+   동작 줄이기에서는 높이·회전 전환을 끈다(크기 변화·자리 이동). */
+.disclosure {
+  border-bottom: var(--line-w) solid var(--color-line);
+  interpolate-size: allow-keywords;
+}
+
+@supports selector(::details-content) {
+  .disclosure::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--dur-panel-out) var(--ease-out),
+      content-visibility var(--dur-panel-out) allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    block-size: auto;
+    transition:
+      block-size var(--dur-panel) var(--ease-out),
+      content-visibility var(--dur-panel) allow-discrete;
+  }
+}
+
+.disclosure:first-of-type {
+  border-top: var(--line-w) solid var(--color-line);
+}
+
+.disclosure__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--touch-min);
+  padding-block: var(--space-2);
+  font-weight: var(--weight-medium);
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--dur);
+}
+
+.disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .disclosure__summary:hover {
+    color: var(--color-accent);
+  }
+}
+
+.disclosure__icon {
+  flex: none;
+  transition: transform var(--dur-panel-out) var(--ease-out);
+}
+
+.disclosure[open] .disclosure__icon {
+  transform: rotate(180deg);
+  transition-duration: var(--dur-panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosure::details-content,
+  .disclosure[open]::details-content,
+  .disclosure__icon,
+  .disclosure[open] .disclosure__icon {
+    transition: none;
+  }
+}
+
+.disclosure__body {
+  padding-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* 안의 정보 목록은 선 없이 촘촘하게 */
+.disclosure__body .desc-list {
+  border-top: 0;
+}
+
+.disclosure__body .desc-list__term,
+.disclosure__body .desc-list__desc {
+  padding-block: var(--space-1);
+  border-bottom: 0;
+  line-height: var(--leading-sm);
+}

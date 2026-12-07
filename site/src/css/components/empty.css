@@ -1,0 +1,13 @@
+/* 빈 상태 .empty: 한 줄 설명 + 버튼 하나 */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  padding: var(--space-16) var(--space-4);
+  border-block: var(--line-w) solid var(--color-line);
+  text-align: center;
+}
+
+.empty__text {
+  color: var(--color-muted);
+}

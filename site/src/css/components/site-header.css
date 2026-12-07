@@ -1,0 +1,310 @@
+/* 쇼핑몰 헤더 .site-header: 높이 4rem(1024 미만 3.5rem), 아래 1px 선, 위에 붙음.
+   위의 안내 띠(.announce-bar)는 붙지 않고 함께 스크롤된다. 오른쪽 아이콘은 components/icon-btn.css
+   3차 개선: 가운데는 상품 분류 5개(.site-header__link), 오른쪽 맨 앞에 한 단계 작고 흐린 NOTICE(.site-header__notice, 1024 이상) */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: var(--line-w) solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--header-h);
+}
+
+.site-header__wordmark {
+  flex: none;
+  color: var(--color-ink);
+  font-size: var(--text-wordmark);
+  line-height: 1;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wordmark);
+  text-decoration: none;
+}
+
+.site-header__nav {
+  display: none;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.site-header__menu,
+.site-header__util {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header__menu {
+  gap: var(--space-8);
+}
+
+.site-header__util {
+  gap: 0;
+  margin-left: auto;
+  margin-right: calc(var(--space-2) * -1);
+}
+
+.site-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  border-bottom: var(--mark-w) solid transparent;
+  color: var(--color-ink);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur), color var(--dur);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header__link:hover {
+    border-bottom-color: var(--color-line-strong);
+  }
+}
+
+.site-header__link[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
+}
+
+/* 오른쪽 NOTICE: 분류 메뉴보다 한 단계 작고(--text-sm) 흐린 글자(muted, 흰 바탕 6.5:1). 현재 화면이면 먹색 + 쪽빛 밑줄 */
+.site-header__notice {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-right: var(--space-4);
+  border-bottom: var(--mark-w) solid transparent;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur), color var(--dur);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header__notice:hover {
+    color: var(--color-ink);
+    border-bottom-color: var(--color-line-strong);
+  }
+}
+
+.site-header__notice[aria-current="page"] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
+
+/* 1024 미만에서는 오른쪽 NOTICE 를 빼고 메뉴 안에만 둔다 */
+.site-header__wide {
+  display: none;
+}
+
+/* 가운데 메뉴 안의 NOTICE 는 스크립트가 없을 때 1024 미만 링크 줄에서만 보인다 */
+.site-header__menu-notice {
+  display: none;
+}
+
+.site-header__link--notice {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-label);
+}
+
+.site-header__link--notice[aria-current="page"] {
+  color: var(--color-ink);
+}
+
+/* 스크립트가 없을 때(1024 미만): 메뉴 버튼 대신 분류 링크 줄을 헤더 아래에 둔다 */
+.no-js .site-header__narrow {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .no-js .site-header__inner {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-h);
+    padding-block: var(--space-2);
+    row-gap: 0;
+  }
+
+  .no-js .site-header__nav {
+    display: block;
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+  }
+
+  .no-js .site-header__menu {
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+  }
+
+  /* 분류 5개 뒤에 세로선으로 나눠 NOTICE */
+  .no-js .site-header__menu-notice {
+    display: flex;
+    align-items: center;
+    flex: none;
+    padding-left: var(--space-6);
+    border-left: var(--line-w) solid var(--color-line);
+  }
+}
+
+/* 640 미만: 375 폭에서 분류 5개 + NOTICE 가 한 줄에 들어가도록 간격을 줄이고, 더 좁으면 줄을 바꾼다 */
+@media (max-width: 639.98px) {
+  .no-js .site-header__menu {
+    column-gap: var(--space-4);
+  }
+
+  .no-js .site-header__menu-notice {
+    padding-left: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-header__nav {
+    display: flex;
+  }
+
+  .site-header__narrow {
+    display: none;
+  }
+
+  .site-header__wide {
+    display: list-item;
+    list-style: none;
+  }
+}
+
+/* 모바일 메뉴 .mobile-menu: 화면 전체를 덮는 <dialog>
+   움직임(M3): 오른쪽에서 밀려 들어옴 translateX(100%)→0, 320ms --ease-drawer. 닫힐 때 220ms. 항목별 순차 등장 없음.
+   top layer(고정 위치)에 있어 화면 밖으로 밀려 있는 동안에도 문서 가로 스크롤을 만들지 않는다. 닫힌 뒤에는 display: none.
+   지원하지 않는 브라우저는 즉시 열고 닫힌다. 동작 줄이기에서는 --drawer-from 이 none, 시간 0 이라 즉시. */
+.mobile-menu {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  transform: var(--drawer-from);
+  pointer-events: none;
+  transition:
+    transform var(--dur-drawer-out) var(--ease-drawer),
+    overlay var(--dur-drawer-out) allow-discrete,
+    display var(--dur-drawer-out) allow-discrete;
+}
+
+.mobile-menu[open] {
+  transform: none;
+  pointer-events: auto;
+  transition:
+    transform var(--dur-drawer) var(--ease-drawer),
+    overlay var(--dur-drawer) allow-discrete,
+    display var(--dur-drawer) allow-discrete;
+}
+
+@starting-style {
+  .mobile-menu[open] {
+    transform: var(--drawer-from);
+  }
+}
+
+.mobile-menu::backdrop {
+  background: var(--color-scrim);
+  opacity: 0;
+  transition:
+    opacity var(--dur-drawer-out) var(--ease-drawer),
+    overlay var(--dur-drawer-out) allow-discrete,
+    display var(--dur-drawer-out) allow-discrete;
+}
+
+.mobile-menu[open]::backdrop {
+  opacity: 1;
+  transition:
+    opacity var(--dur-drawer) var(--ease-drawer),
+    overlay var(--dur-drawer) allow-discrete,
+    display var(--dur-drawer) allow-discrete;
+}
+
+@starting-style {
+  .mobile-menu[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.mobile-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  border-bottom: var(--line-w) solid var(--color-line);
+}
+
+.mobile-menu__title {
+  font-size: var(--text-wordmark);
+  line-height: 1;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wordmark);
+}
+
+.mobile-menu__close {
+  margin-right: calc(var(--space-2) * -1);
+}
+
+/* 두 묶음: SHOP(분류 5개, 큰 글자) / 선 아래 NOTICE · LOGIN · MY PAGE(작은 영문 이름표) */
+.mobile-menu__group {
+  padding: var(--space-4) 0;
+}
+
+.mobile-menu__group + .mobile-menu__group {
+  border-top: var(--line-w) solid var(--color-line);
+}
+
+.mobile-menu__heading {
+  padding-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+}
+
+.mobile-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.mobile-menu__link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--mark-w);
+  text-underline-offset: 0.3em;
+}
+
+.mobile-menu__list--sub .mobile-menu__link {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+}

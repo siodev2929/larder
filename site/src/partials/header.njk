@@ -1,0 +1,93 @@
+{#- 쇼핑몰 헤더 (5-1, 2차 개선 U1·U2, 3차 개선 N1~N4). 화면에서 nav 를 넘기면 그 메뉴에 aria-current="page":
+    '전체'(분류를 고르지 않은 상품 목록) · 분류 이름('그릇' 등, 상품 상세는 그 상품의 분류) · 'notices' · 'login' · 'mypage' · 'cart'
+    맨 위에 안내 띠(site.announce), 그 아래 붙는 헤더.
+    가운데(1024 이상): 상품 분류만 — 전체 · 그릇 · 패브릭 · 나무 · 유리·금속.
+    오른쪽: NOTICE 글자 링크(1024 이상에서만) → 계정 아이콘(로그인 / 마이페이지) → 장바구니 아이콘(+수량 배지) → 메뉴 버튼(1024 미만).
+    모바일 메뉴: SHOP 머리글 아래 분류 5개(큰 글자) / 선 아래 NOTICE · LOGIN(로그인한 화면에서는 LOGOUT) · MY PAGE(작은 글자).
+    스크립트가 없으면(1024 미만) 헤더 아래 링크 줄: 분류 5개, 구분선 뒤 NOTICE.
+    장바구니 수량: cart.json 의 items 개수 (없으면 0). 스크립트가 [data-cart-count] 숫자와 [data-cart-label] 의 aria-label 을 바꾼다.
+    loggedIn: 로그인한 화면(마이페이지)에서 true 로 넘기면 계정 아이콘이 마이페이지로 가고, 모바일 메뉴의 LOGIN 자리에 LOGOUT(login.html)을 보인다.
+    영문 이름표(NOTICE·LOGIN·LOGOUT·MY PAGE)는 보이는 글자만 영문이고, 아이콘의 aria-label 은 한글("로그인", "장바구니") 그대로. -#}
+{% from "components/icon.njk" import icon %}
+{% from "components/announce-bar.njk" import announceBar %}
+{% set cartCount = (cart.items | length) if (cart and cart.items) else 0 %}
+{% set menu = [{ label: '전체', href: 'products.html', key: '전체' }] %}
+{% for c in site.categories %}{% set _ = menu.push({ label: c, href: 'products.html?cat=' + c, key: c }) %}{% endfor %}
+{% if loggedIn %}
+  {% set account = { label: '마이페이지', href: 'mypage.html', current: nav == 'mypage' } %}
+{% else %}
+  {% set account = { label: '로그인', href: 'login.html', current: nav == 'login' } %}
+{% endif %}
+{% set noticeCurrent = ' aria-current="page"' | safe if nav == 'notices' %}
+{% if site.announce %}{{ announceBar(site.announce) }}{% endif %}
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__wordmark" href="products.html">{{ site.name }}</a>
+    <nav class="site-header__nav" aria-label="주 메뉴">
+      <ul class="site-header__menu">
+        {% for m in menu %}
+        <li><a class="site-header__link" href="{{ m.href }}" data-nav-key="{{ m.key }}"{{ ' aria-current="page"' | safe if nav == m.key }}>{{ m.label }}</a></li>
+        {% endfor %}
+        {#- 스크립트가 없을 때 1024 미만에서만 보이는 NOTICE (1024 이상과 스크립트가 있을 때는 오른쪽 NOTICE / 모바일 메뉴가 맡는다) -#}
+        <li class="site-header__menu-notice"><a class="site-header__link site-header__link--notice" href="notices.html"{{ noticeCurrent }}>NOTICE</a></li>
+      </ul>
+    </nav>
+    <ul class="site-header__util">
+      <li class="site-header__wide"><a class="site-header__notice" href="notices.html"{{ noticeCurrent }}>NOTICE</a></li>
+      <li><a class="icon-btn" href="{{ account.href }}" aria-label="{{ account.label }}"{{ ' aria-current="page"' | safe if account.current }}>{{ icon('user', 'icon--thin') }}</a></li>
+      <li>
+        <a class="icon-btn" href="cart.html" aria-label="장바구니 {{ cartCount }}" data-cart-label="장바구니"{{ ' aria-current="page"' | safe if nav == 'cart' }}>
+          {{ icon('cart', 'icon--thin') }}
+          <span class="icon-btn__count num" data-cart-count aria-hidden="true">{{ cartCount }}</span>
+        </a>
+      </li>
+      <li class="site-header__narrow js-only">
+        <button class="icon-btn" type="button" aria-label="메뉴" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" data-menu-open>{{ icon('menu', 'icon--thin') }}</button>
+      </li>
+    </ul>
+  </div>
+</header>
+<dialog class="mobile-menu" id="mobile-menu" aria-label="메뉴">
+  <div class="container">
+    <div class="mobile-menu__head">
+      <span class="mobile-menu__title">{{ site.name }}</span>
+      <button class="icon-btn mobile-menu__close" type="button" aria-label="닫기" data-modal-close>{{ icon('close', 'icon--thin') }}</button>
+    </div>
+    <nav aria-label="전체 메뉴">
+      <div class="mobile-menu__group">
+        <p class="mobile-menu__heading">SHOP</p>
+        <ul class="mobile-menu__list">
+          {% for m in menu %}
+          <li><a class="mobile-menu__link" href="{{ m.href }}" data-nav-key="{{ m.key }}"{{ ' aria-current="page"' | safe if nav == m.key }}>{{ m.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="mobile-menu__group">
+        <ul class="mobile-menu__list mobile-menu__list--sub">
+          <li><a class="mobile-menu__link" href="notices.html"{{ noticeCurrent }}>NOTICE</a></li>
+          {% if loggedIn %}
+          <li><a class="mobile-menu__link" href="login.html">LOGOUT</a></li>
+          {% else %}
+          <li><a class="mobile-menu__link" href="login.html"{{ ' aria-current="page"' | safe if nav == 'login' }}>LOGIN</a></li>
+          {% endif %}
+          <li><a class="mobile-menu__link" href="mypage.html"{{ ' aria-current="page"' | safe if nav == 'mypage' }}>MY PAGE</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</dialog>
+{#- 상품 목록 ?cat=그릇 이면 헤더·모바일 메뉴의 같은 분류에 aria-current. 첫 그림 전에 맞추려고 링크 바로 뒤 인라인으로 둔다
+    (?cat= 이 없으면 빌드 때 붙인 "전체" 그대로). -#}
+{% if nav == '전체' %}
+<script>
+(function () {
+  var cat = new URLSearchParams(location.search).get('cat');
+  if (!cat) return;
+  var links = document.querySelectorAll('[data-nav-key]');
+  for (var i = 0; i < links.length; i++) {
+    if (links[i].getAttribute('data-nav-key') === cat) links[i].setAttribute('aria-current', 'page');
+    else links[i].removeAttribute('aria-current');
+  }
+})();
+</script>
+{% endif %}

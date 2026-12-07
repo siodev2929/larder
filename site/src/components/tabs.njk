@@ -1,0 +1,24 @@
+{#- 탭 .tabs (30-tabs.js: 누르기, 좌우 화살표·Home·End 이동). 스크립트가 없으면 탭 줄을 숨기고 묶음이 차례로 다 보인다.
+    호출:
+    {% call tabs('detail', '상품 정보', [{ key: 'info', label: '상세 정보' }, { key: 'size', label: '크기·관리' }]) %}
+      {% call tabPanel('detail', { key: 'info', label: '상세 정보' }) %} ...내용... {% endcall %}
+      {% call tabPanel('detail', { key: 'size', label: '크기·관리' }) %} ...내용... {% endcall %}
+    {% endcall %}
+    tabPanel 의 셋째 인자는 묶음 제목 수준(기본 2). 제목은 스크립트가 있으면 스크린리더용으로만 남는다. -#}
+{% macro tabs(id, label, items) %}
+<div class="tabs" data-tabs id="{{ id }}">
+  <div class="tabs__list" role="tablist" aria-label="{{ label }}">
+    {% for t in items %}
+    <button class="tabs__tab" type="button" role="tab" id="{{ id }}-tab-{{ t.key }}" aria-controls="{{ id }}-panel-{{ t.key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}">{{ t.label }}</button>
+    {% endfor %}
+  </div>
+  {{ caller() }}
+</div>
+{% endmacro %}
+
+{% macro tabPanel(id, t, level=2) %}
+<section class="tabs__panel" role="tabpanel" id="{{ id }}-panel-{{ t.key }}" aria-labelledby="{{ id }}-tab-{{ t.key }}" tabindex="0">
+  <h{{ level }} class="tabs__panel-title">{{ t.label }}</h{{ level }}>
+  {{ caller() }}
+</section>
+{% endmacro %}

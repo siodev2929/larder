@@ -1,0 +1,12 @@
+{#- 안내 띠 .announce-bar: 헤더 위 먹색 띠 한 줄(배송·출고 안내). 닫기 버튼 없음(닫아도 기억할 곳이 없음).
+    호출: {{ announceBar(site.announce) }}  ·  문구 가운데 " · " 는 640 미만에서 줄이 넘치면 그 자리에서 두 줄로 나뉜다. -#}
+{% macro announceBar(text, opts={}) %}
+<div class="announce-bar{{ ' ' + opts.cls if opts.cls }}">
+  <p class="announce-bar__text">
+    {%- for part in text.split(' · ') -%}
+    {%- if not loop.first %}<span class="announce-bar__sep" aria-hidden="true"> · </span>{% endif -%}
+    <span class="announce-bar__part">{{ part }}</span>
+    {%- endfor -%}
+  </p>
+</div>
+{% endmacro %}

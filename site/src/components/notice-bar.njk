@@ -1,0 +1,5 @@
+{#- 알림 줄 .notice-bar: 한 줄 안내. type 'info'(기본) | 'error'. live true 면 role="status"(글자가 바뀌면 읽어 줌)
+    호출: {{ noticeBar('8,000원 더 담으면 배송비가 무료입니다.', { live: true, id: 'free-ship' }) }} -#}
+{% macro noticeBar(text, opts={}) %}
+<p class="notice-bar notice-bar--{{ opts.type or 'info' }}{{ ' ' + opts.cls if opts.cls }}"{% if opts.id %} id="{{ opts.id }}"{% endif %}{{ ' role="status"' | safe if opts.live }}{{ opts.attrs | attrs }}>{{ text }}</p>
+{%- endmacro %}

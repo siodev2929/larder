@@ -1,0 +1,127 @@
+/* 모달 .modal: <dialog> + showModal(). 그림자 없이 가림막 + 1px 선
+   움직임(M2): 열릴 때 가림막은 투명도 0→1, 창은 투명도 0 + translateY(8px) scale(0.98) 에서 제자리로(240ms).
+   닫힐 때는 투명도만(180ms). @starting-style · transition-behavior: allow-discrete 를 모르는 브라우저는 즉시 열고 닫힌다.
+   닫히는 동안에도 close 이벤트·포커스 복귀는 바로 일어나고, 사라지는 창은 누를 수 없다(pointer-events: none). */
+.modal {
+  width: calc(100% - var(--space-8));
+  max-width: 30rem;
+  max-height: calc(100% - var(--space-8));
+  margin: auto;
+  padding: 0;
+  border: var(--line-w) solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-panel-out) var(--ease-out),
+    overlay var(--dur-panel-out) allow-discrete,
+    display var(--dur-panel-out) allow-discrete;
+}
+
+.modal[open] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-panel) var(--ease-out),
+    transform var(--dur-panel) var(--ease-out),
+    overlay var(--dur-panel) allow-discrete,
+    display var(--dur-panel) allow-discrete;
+}
+
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: var(--panel-from);
+  }
+}
+
+.modal::backdrop {
+  background: var(--color-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-panel-out) var(--ease-out),
+    overlay var(--dur-panel-out) allow-discrete,
+    display var(--dur-panel-out) allow-discrete;
+}
+
+.modal[open]::backdrop {
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-panel) var(--ease-out),
+    overlay var(--dur-panel) allow-discrete,
+    display var(--dur-panel) allow-discrete;
+}
+
+@starting-style {
+  .modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.modal--wide {
+  max-width: 40rem;
+}
+
+.modal__box {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.modal__title {
+  padding-top: var(--space-2);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-bold);
+}
+
+.modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modal__close:hover {
+    background: var(--color-well);
+  }
+}
+
+.modal__body > * + * {
+  margin-top: var(--space-3);
+}
+
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.modal__actions > .btn {
+  flex: 1 1 0;
+}
+
+/* 모달이 열려 있을 때 뒤 화면 스크롤 막기 */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

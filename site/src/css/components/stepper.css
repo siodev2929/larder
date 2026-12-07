@@ -1,0 +1,75 @@
+/* 수량 .stepper: 빼기 / 숫자 입력 / 더하기 (1~99) */
+.stepper {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.stepper__label {
+  font-weight: var(--weight-medium);
+}
+
+.stepper__box {
+  display: inline-flex;
+  height: var(--control-h);
+  border: var(--line-w) solid var(--color-line-strong);
+}
+
+.stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  transition: background-color var(--dur), transform var(--dur-press) var(--ease-out);
+}
+
+/* 눌림(M1): 0.94, 비활성은 제외 */
+.stepper__btn:active:not(:disabled) {
+  transform: scale(var(--press-scale-sm));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper__btn:hover {
+    background: var(--color-well);
+  }
+}
+
+.stepper__btn:disabled {
+  color: var(--color-line-strong);
+  background: var(--color-bg);
+  cursor: not-allowed;
+}
+
+.stepper__input {
+  width: var(--control-h);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-inline: var(--line-w) solid var(--color-line);
+  border-radius: 0;
+  background: var(--color-bg);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.stepper__input::-webkit-outer-spin-button,
+.stepper__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.stepper--sm .stepper__box {
+  height: var(--touch-min);
+}
+
+.stepper--sm .stepper__btn,
+.stepper--sm .stepper__input {
+  width: var(--touch-min);
+}

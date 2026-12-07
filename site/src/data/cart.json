@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "productId": "p03",
+      "qty": 1
+    },
+    {
+      "productId": "p05",
+      "qty": 1
+    },
+    {
+      "productId": "p06",
+      "option": "하늘색 줄",
+      "qty": 2
+    }
+  ]
+}

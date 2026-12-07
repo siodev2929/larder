@@ -1,0 +1,56 @@
+---
+paginate: notices
+perPage: 10
+output: notices.html
+outputPaged: notices-{n}.html
+---
+{#- 공지사항 목록 (6-7). 한 쪽에 10건.
+    표에는 13건 전부를 그리고, 이 쪽에 속하지 않는 줄은 hidden 으로 둔다. 고정 공지(pinned)는 모든 쪽 맨 위에 보인다.
+    → 스크립트가 없으면 이 쪽의 글만 보이고 페이지 번호로 옮겨 다닌다.
+    → 분류 필터(js/92-notices.js)를 고르면 13건 전체에서 거르고 페이지 번호를 숨긴다. "전체"로 돌아오면 이 쪽 상태로 돌아온다. -#}
+{% extends "layouts/base.njk" %}
+{% from "components/filter.njk" import filter %}
+{% from "components/badge.njk" import badge %}
+{% from "components/pagination.njk" import pageNav %}
+{% set title = "공지사항" if pagination.page == 1 else "공지사항 " + pagination.page + "쪽" %}
+{% set nav = "notices" %}
+{% set start = (pagination.page - 1) * pagination.perPage %}
+{% set end = start + pagination.perPage %}
+
+{% block content %}
+<div class="notices" data-notices>
+  <div class="page-head notices__head">
+    <h1 class="page-head__title title-en" id="notices-title">NOTICE</h1>
+  </div>
+
+  {{ filter('분류', ['전체', '배송', '입고', '안내'], '전체', { id: 'notice-filter', attrs: { 'aria-controls': 'notice-table' } }) }}
+
+  <div class="table-wrap notices__table-wrap">
+    <table class="table table--stack notices__table" id="notice-table" aria-labelledby="notices-title">
+      <thead>
+        <tr>
+          <th scope="col" class="notices__col-cat">분류</th>
+          <th scope="col">제목</th>
+          <th scope="col" class="notices__col-date">날짜</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in pagination.all %}
+        {% set onPage = n.pinned or (loop.index0 >= start and loop.index0 < end) %}
+        <tr class="notices__row{{ ' notices__row--pinned' if n.pinned }}" data-category="{{ n.category }}" data-on-page="{{ 'true' if onPage else 'false' }}"{{ ' hidden' if not onPage }}>
+          <td class="notices__cat">
+            {% if n.pinned %}{{ badge('중요', 'solid') }} {% endif %}{{ badge(n.category) }}
+          </td>
+          <td class="notices__title"><a class="notices__link" href="notice-{{ n.id }}.html">{{ n.title }}</a></td>
+          <td class="notices__date"><time class="num" datetime="{{ n.date | replace('.', '-') }}">{{ n.date }}</time></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notices__pages" id="notice-pages">
+    {{ pageNav(pagination) }}
+  </div>
+</div>
+{% endblock %}

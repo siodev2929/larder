@@ -1,0 +1,20 @@
+{
+  "name": "larder-publishing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "라더 퍼블리싱 세트 (Nunjucks → 정적 HTML/CSS)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "check": "html-validate \"dist/*.html\"",
+    "deploy:prep": "npm run build && cp vercel.json dist/vercel.json"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "nunjucks": "^3.2.4"
+  },
+  "devDependencies": {
+    "html-validate": "^10.9.0"
+  }
+}

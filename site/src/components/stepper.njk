@@ -1,0 +1,17 @@
+{#- 수량 .stepper (1~99). 스크립트(50-form.js)가 버튼을 움직이고 입력값을 1~99로 맞춘 뒤 input 의 change 를 보낸다.
+    호출: {{ stepper({ id: 'qty' }) }}  ·  장바구니 줄: {{ stepper({ id: 'qty-p01', value: 2, size: 'sm', labelHidden: true }) }}
+    옵션: id(필수) · name(기본 qty) · value(기본 1) · min(기본 1) · max(기본 99) · label(기본 "수량") · labelHidden · size 'sm' · attrs -#}
+{% from "components/icon.njk" import icon %}
+{% macro stepper(o) %}
+{%- set min = o.min or 1 -%}
+{%- set max = o.max or 99 -%}
+{%- set value = o.value or 1 -%}
+<div class="stepper{{ ' stepper--sm' if o.size == 'sm' }}" data-stepper>
+  <label class="stepper__label{{ ' sr-only' if o.labelHidden }}" for="{{ o.id }}">{{ o.label or '수량' }}</label>
+  <div class="stepper__box">
+    <button class="stepper__btn" type="button" aria-label="수량 줄이기" aria-controls="{{ o.id }}" data-step="-1"{{ ' disabled' if value <= min }}>{{ icon('minus') }}</button>
+    <input class="stepper__input" id="{{ o.id }}" name="{{ o.name or 'qty' }}" type="number" inputmode="numeric" min="{{ min }}" max="{{ max }}" value="{{ value }}"{{ o.attrs | attrs }}>
+    <button class="stepper__btn" type="button" aria-label="수량 늘리기" aria-controls="{{ o.id }}" data-step="1"{{ ' disabled' if value >= max }}>{{ icon('plus') }}</button>
+  </div>
+</div>
+{% endmacro %}

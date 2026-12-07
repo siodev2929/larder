@@ -1,0 +1,22 @@
+/* 인덱스·가이드·사진 출처 화면 공통 */
+.doc-list {
+  padding-left: var(--space-6);
+  list-style: square;
+}
+
+.doc-list > li + li {
+  margin-top: var(--space-2);
+}
+
+.doc-list code,
+.table code {
+  white-space: nowrap;
+}
+
+.credits__thumb {
+  width: var(--space-16);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--color-well);
+}

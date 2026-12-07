@@ -1,0 +1,37 @@
+{% extends "layouts/base.njk" %}
+{% set title = "사진 출처" %}
+
+{#- 사진 출처 (6-12). 빌드 때 ../photos/credits.json 을 읽어 credits 로 넘긴다(없거나 비어 있으면 표를 그리지 않음).
+    credits.json 한 건: { "file", "title", "url"(Commons 주소), "author", "license", "licenseUrl" } -#}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-head__title">사진 출처</h1>
+  <p class="page-head__lead">모든 사진은 Wikimedia Commons의 자유 이용 사진이며, 크기를 자르고 줄였습니다.</p>
+  <p class="page-head__lead">사진은 모두 잘라 내고 배경이나 색을 고쳤습니다.</p>
+</div>
+
+{% if credits.length %}
+<div class="table-wrap">
+  <table class="table table--stack credits">
+    <thead>
+      <tr>
+        <th scope="col">사진</th>
+        <th scope="col">원제목</th>
+        <th scope="col">작가</th>
+        <th scope="col">라이선스</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in credits %}
+      <tr>
+        <td data-label="사진">{% if c.file %}<img class="credits__thumb" src="{{ c.file | photo600 | photo }}" width="600" height="750" alt="" loading="lazy">{% endif %}</td>
+        <td data-label="원제목">{% if c.url %}<a href="{{ c.url }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</td>
+        <td data-label="작가">{{ c.author }}</td>
+        <td data-label="라이선스">{% if c.licenseUrl %}<a href="{{ c.licenseUrl }}">{{ c.license }}</a>{% else %}{{ c.license }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

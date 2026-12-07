@@ -1,0 +1,37 @@
+{#- 쇼핑몰 푸터 (5-2, 2차 개선 U10): 가게 소개 / 쇼핑 안내 / 고객센터 / 사업자 표기 네 칸(1024~ 4칸, 640~ 2칸, 640 미만 1칸) -#}
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__cols">
+      <div>
+        <p class="site-footer__wordmark">{{ site.name }}</p>
+        <p class="site-footer__list">{{ site.intro }}</p>
+      </div>
+      <div>
+        <h2 class="site-footer__title">{{ site.shopGuide.title }}</h2>
+        <ul class="site-footer__list site-footer__guide">
+          {% for g in site.shopGuide.items %}
+          <li class="num">{{ g }}</li>
+          {% endfor %}
+          <li><a class="site-footer__contact" href="{{ site.shopGuide.link.href }}">{{ site.shopGuide.link.label }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="site-footer__title">고객센터</h2>
+        <ul class="site-footer__list site-footer__cs">
+          <li><a class="site-footer__contact num" href="tel:{{ site.cs.tel }}">{{ site.cs.phone | replace('-', '‑') }}</a></li>
+          <li><a class="site-footer__contact" href="mailto:{{ site.cs.email }}">{{ site.cs.email }}</a></li>
+          <li class="num">{{ site.cs.hours }}</li>
+        </ul>
+      </div>
+      <address class="site-footer__biz">
+        {% for b in site.business %}
+        <span class="site-footer__biz-item">{{ b }}</span>
+        {% endfor %}
+      </address>
+    </div>
+    <div class="site-footer__bottom">
+      <p>{{ site.demoNotice }}</p>
+      <a href="credits.html">사진 출처</a>
+    </div>
+  </div>
+</footer>

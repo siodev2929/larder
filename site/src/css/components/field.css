@@ -1,0 +1,117 @@
+/* 입력칸 .field: 라벨(위) · 입력 · 도움말 · 오류/통과 문구 · 옆 버튼(--with-btn) */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-weight: var(--weight-medium);
+}
+
+.field__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.field__input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: var(--line-w) solid var(--color-line-strong);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  transition: border-color var(--dur);
+}
+
+.field__input:focus {
+  border-color: var(--color-ink);
+}
+
+.field__input::placeholder {
+  color: var(--color-muted);
+}
+
+.field__input:disabled {
+  border-color: var(--color-line);
+  background: var(--color-well);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* 비밀번호 "보기" 글자 버튼: 입력칸 안 오른쪽 */
+.field__control--toggle .field__input {
+  padding-right: var(--space-16);
+}
+
+.field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: var(--touch-min);
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.field__help {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.field__msg {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.field__msg:empty {
+  display: none;
+}
+
+.field--error .field__msg {
+  color: var(--color-danger);
+}
+
+.field--ok .field__msg {
+  color: var(--color-ok);
+}
+
+.field--disabled .field__label {
+  color: var(--color-muted);
+}
+
+.field--with-btn .field__row > .btn {
+  flex: none;
+}
+
+/* 폼 묶음 */
+.form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.form__legend {
+  margin-bottom: var(--space-4);
+  padding: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-medium);
+}

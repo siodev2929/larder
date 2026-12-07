@@ -1,0 +1,27 @@
+{#- 페이지 번호 .pagination: 이전 / 1 2 / 다음. 현재는 aria-current="page", 갈 수 없는 방향은 aria-disabled="true"(링크 없음)
+    호출(쪽 나누기 틀 안에서): {{ pageNav(pagination) }}
+    p: build.mjs 가 넘기는 pagination 객체 { pages:[{ n, href, current }], prev, next }. 직접 만들어 넘겨도 된다. -#}
+{% from "components/icon.njk" import icon %}
+{% macro pageNav(p, label='페이지 번호') %}
+<nav class="pagination" aria-label="{{ label }}">
+  <ul class="pagination__list">
+    <li>
+      {% if p.prev %}
+      <a class="pagination__link" href="{{ p.prev.href }}">{{ icon('chevron-left') }}이전</a>
+      {% else %}
+      <a class="pagination__link" role="link" aria-disabled="true">{{ icon('chevron-left') }}이전</a>
+      {% endif %}
+    </li>
+    {% for pg in p.pages %}
+    <li><a class="pagination__link" href="{{ pg.href }}"{{ ' aria-current="page"' | safe if pg.current }}>{{ pg.n }}</a></li>
+    {% endfor %}
+    <li>
+      {% if p.next %}
+      <a class="pagination__link" href="{{ p.next.href }}">다음{{ icon('chevron-right') }}</a>
+      {% else %}
+      <a class="pagination__link" role="link" aria-disabled="true">다음{{ icon('chevron-right') }}</a>
+      {% endif %}
+    </li>
+  </ul>
+</nav>
+{% endmacro %}

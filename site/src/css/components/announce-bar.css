@@ -1,0 +1,36 @@
+/* 안내 띠 .announce-bar: 헤더 위 먹색 띠 한 줄, 높이 2.25rem, 작은 글자 가운데.
+   좁은 화면에서 한 줄에 다 들어가지 않으면 " · " 자리에서 두 줄로 나뉘고 띠가 그만큼 높아진다(글자를 자르지 않음). */
+.announce-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--announce-h);
+  padding: var(--space-1) var(--gutter);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-align: center;
+}
+
+.announce-bar__text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0;
+}
+
+.announce-bar__part {
+  white-space: nowrap;
+}
+
+.announce-bar__sep {
+  white-space: pre;
+}
+
+@media (min-width: 640px) {
+  .announce-bar {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+}

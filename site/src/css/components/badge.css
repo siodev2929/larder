@@ -1,0 +1,28 @@
+/* 배지 .badge: 선(--line: 주문 상태, 공지 분류) / 채움(--solid: NEW, 중요) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: var(--line-w) solid var(--color-ink);
+  border-radius: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.badge--line {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.badge--solid {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+.badge--muted {
+  border-color: var(--color-line-strong);
+  color: var(--color-muted);
+}

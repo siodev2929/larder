@@ -1,0 +1,29 @@
+{#- 입력칸 .field
+    호출: {{ field({ id: 'login-email', name: 'email', label: '이메일', type: 'email', autocomplete: 'email', inputmode: 'email' }) }}
+    옵션: id(필수) · name · label · type(기본 text) · value · help 도움말 · error 오류 문구 · ok 통과 문구 · required · disabled
+          autocomplete · inputmode · maxlength · btn { label, attrs, cls } 옆 버튼(.field--with-btn) · toggle true 비밀번호 "보기" 버튼
+          attrs 입력에 붙일 속성 · cls 추가 클래스
+    오류는 aria-invalid="true" + 문구(#id-msg)를 aria-describedby 로 연결. 스크립트는 .field--error/.field--ok 와 #id-msg 글자만 바꾸면 된다. -#}
+{% from "components/button.njk" import button %}
+{% macro field(o) %}
+{%- set state = ' field--error' if o.error else (' field--ok' if o.ok else '') -%}
+{%- set described = ((o.id + '-help ') if o.help else '') + o.id + '-msg' -%}
+<div class="field{{ state }}{{ ' field--with-btn' if o.btn }}{{ ' field--disabled' if o.disabled }}{{ ' ' + o.cls if o.cls }}">
+  <label class="field__label" for="{{ o.id }}">{{ o.label }}</label>
+  <div class="field__row">
+    <div class="field__control{{ ' field__control--toggle' if o.toggle }}">
+      <input class="field__input" id="{{ o.id }}" name="{{ o.name or o.id }}" type="{{ o.type or 'text' }}"{% if o.value %} value="{{ o.value }}"{% endif %}{% if o.autocomplete %} autocomplete="{{ o.autocomplete }}"{% endif %}{% if o.inputmode %} inputmode="{{ o.inputmode }}"{% endif %}{% if o.maxlength %} maxlength="{{ o.maxlength }}"{% endif %}{{ ' required' if o.required }}{{ ' disabled' if o.disabled }}{{ ' aria-invalid="true"' | safe if o.error }} aria-describedby="{{ described }}"{{ o.attrs | attrs }}>
+      {% if o.toggle %}
+      <button class="field__toggle js-only" type="button" aria-pressed="false" aria-controls="{{ o.id }}" data-password-toggle>보기</button>
+      {% endif %}
+    </div>
+    {% if o.btn %}
+    {{ button(o.btn.label, { variant: 'line', attrs: o.btn.attrs, cls: o.btn.cls }) }}
+    {% endif %}
+  </div>
+  {% if o.help %}
+  <p class="field__help" id="{{ o.id }}-help">{{ o.help }}</p>
+  {% endif %}
+  <p class="field__msg" id="{{ o.id }}-msg" aria-live="polite">{{ o.error or o.ok or '' }}</p>
+</div>
+{% endmacro %}

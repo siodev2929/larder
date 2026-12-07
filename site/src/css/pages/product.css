@@ -1,0 +1,259 @@
+/* 상품 상세 product-*.html: 사진 · 구매 칸 · 탭(상세 사진 포함) 세 덩어리, 같은 분류의 상품
+   640 미만: 사진 → 구매 칸 → 탭 한 단
+   640~1023: 사진 | 구매 칸 반반, 탭은 그 아래 가득
+   1024 이상: 왼쪽 7칸에 사진 → 탭 → 상세 사진, 오른쪽 5칸 구매 칸이 두 줄에 걸쳐 있고 sticky 로 따라옴 */
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "gallery"
+    "info"
+    "detail";
+  gap: var(--space-6) var(--grid-gap);
+}
+
+.product__gallery { grid-area: gallery; }
+.product__info { grid-area: info; }
+.product__detail { grid-area: detail; }
+
+@media (min-width: 640px) {
+  .product {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "gallery info"
+      "detail detail";
+  }
+}
+
+@media (min-width: 1024px) {
+  .product {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "gallery gallery gallery gallery gallery gallery gallery info info info info info"
+      "detail detail detail detail detail detail detail info info info info info";
+    column-gap: var(--grid-gap);
+    row-gap: 0;
+  }
+
+  .product-buy {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-6));
+  }
+}
+
+/* 사진 */
+.product-gallery__main {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-well);
+}
+
+.product-gallery__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 사진 바꿀 때(M7) 잠깐 위에 겹쳐 두는 옛 사진 */
+.product-gallery__img--ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.product-gallery__band {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.product-gallery__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-gallery__thumb {
+  display: block;
+  width: 4rem;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: var(--mark-w) solid transparent;
+  background: var(--color-well);
+  transition: border-color var(--dur);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-gallery__thumb:hover {
+    border-color: var(--color-line-strong);
+  }
+}
+
+.product-gallery__thumb[aria-pressed="true"] {
+  border-color: var(--color-ink);
+}
+
+.product-gallery__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  .product-gallery__thumb {
+    width: 5rem;
+  }
+}
+
+/* 구매 정보 */
+.product-buy__category {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.product-buy__name {
+  margin-top: var(--space-1);
+}
+
+.product-buy__price {
+  margin-top: var(--space-3);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-buy__summary {
+  margin-top: var(--space-4);
+}
+
+.product-buy__spec {
+  margin-top: var(--space-6);
+}
+
+.product-buy__choose {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.product-buy__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--line-w) solid var(--color-line);
+}
+
+.product-buy__total-label {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-medium);
+}
+
+.product-buy__total-amount {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-medium);
+}
+
+.product-buy__actions {
+  margin-top: var(--space-4);
+}
+
+.product-buy__restock {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.product-buy__more {
+  margin-top: var(--space-8);
+}
+
+/* 탭: 640 미만은 구매 칸 아래, 1024 이상은 왼쪽 칸 안에서 사진 아래 */
+.product-detail {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .product-detail {
+    margin-top: var(--space-16);
+  }
+}
+
+/* 상세 사진: 칸 폭 그대로 한 장씩 세로로 */
+.product-detail__photos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+  margin-top: var(--space-8);
+}
+
+.product-detail__photo {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-well);
+}
+
+.product-detail__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-detail__cols {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .product-detail__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+}
+
+.product-detail__sub {
+  margin-bottom: var(--space-4);
+}
+
+.product-detail__list {
+  padding-left: var(--space-6);
+}
+
+.product-detail__list > li + li {
+  margin-top: var(--space-2);
+}
+
+.product-detail__note {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-well);
+  font-size: var(--text-sm);
+}
+
+/* 같은 분류의 상품 */
+.product-related {
+  margin-top: var(--section-gap);
+}
+
+/* 장바구니 담기 모달 본문 */
+.cart-added__name {
+  font-weight: var(--weight-medium);
+}
+
+.cart-added__meta {
+  margin-top: var(--space-2);
+}

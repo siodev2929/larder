@@ -1,0 +1,32 @@
+{#- 표 .table: 머리 well 바탕, 줄 구분선. stack true 면 640 미만에서 목록 형태(칸 이름이 앞에 붙음)
+    호출: {{ table({ caption: '주문 내역', head: ['주문일', '주문번호', '금액'], rows: [['2026.12.05', '20261205-0412', '45,000원']], stack: true }) }}
+    칸 값: 문자열(글자 그대로) 또는 { html: '<a href="...">..</a>', cls: 'table__cell--num', header: true(행 머리 th) }
+    옵션: caption · captionHidden(스크린리더용) · head · rows · stack · cls · cellCls 칸별 클래스 배열(예: [null, 'table__cell--num'])
+    표 모양이 복잡하면 매크로 없이 같은 클래스(.table, .table--stack, td[data-label])로 직접 써도 된다. -#}
+{% macro table(o) %}
+<div class="table-wrap">
+  <table class="table{{ ' table--stack' if o.stack }}{{ ' ' + o.cls if o.cls }}">
+    {% if o.caption %}
+    <caption class="table__caption{{ ' sr-only' if o.captionHidden }}">{{ o.caption }}</caption>
+    {% endif %}
+    <thead>
+      <tr>
+        {% for h in o.head %}
+        <th scope="col"{% if o.cellCls and o.cellCls[loop.index0] %} class="{{ o.cellCls[loop.index0] }}"{% endif %}>{{ h }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in o.rows %}
+      <tr>
+        {% for c in row %}
+        {% set cls = ((o.cellCls[loop.index0] if o.cellCls and o.cellCls[loop.index0] else '') + (' ' + c.cls if c.cls else '')) | trim %}
+        {% set tag = 'th' if c.header else 'td' %}
+        <{{ tag }}{{ ' scope="row"' | safe if c.header }}{% if cls %} class="{{ cls }}"{% endif %}{% if o.stack and not c.header %} data-label="{{ o.head[loop.index0] }}"{% endif %}>{{ c.html | safe if c.html is defined else c }}</{{ tag }}>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

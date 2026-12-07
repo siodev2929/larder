@@ -1,0 +1,46 @@
+{#- 로그인 (6-4). 검증·모달은 js/80-login.js.
+    스크립트가 없으면 기본 HTML 검증(required, type="email")만 동작하고 "비밀번호 재설정" 버튼은 숨는다. -#}
+{% extends "layouts/base.njk" %}
+{% from "components/field.njk" import field %}
+{% from "components/check.njk" import check %}
+{% from "components/button.njk" import button %}
+{% from "components/modal.njk" import modal %}
+{% set title = "로그인" %}
+{% set nav = "login" %}
+
+{% block content %}
+<div class="auth">
+  <h1 class="auth__title title-en">LOGIN</h1>
+
+  <form class="form auth__form" id="login-form" action="login.html" method="post" data-login-form>
+    {{ field({ id: 'login-email', name: 'email', label: '이메일', type: 'email', inputmode: 'email', autocomplete: 'email', required: true }) }}
+    {{ field({ id: 'login-password', name: 'password', label: '비밀번호', type: 'password', autocomplete: 'current-password', required: true, toggle: true }) }}
+    {{ check({ id: 'login-keep', name: 'keep', label: '로그인 상태 유지' }) }}
+    {{ button('로그인', { type: 'submit', block: true }) }}
+  </form>
+
+  <ul class="auth__links">
+    <li class="js-only">{{ button('비밀번호 재설정', { variant: 'text', attrs: { 'data-modal-open': 'reset-modal', 'aria-haspopup': 'dialog' } }) }}</li>
+    <li><a class="auth__link" href="signup.html">회원가입</a></li>
+  </ul>
+
+  <section class="auth__section" aria-labelledby="guest-title">
+    <h2 class="auth__subtitle" id="guest-title">비회원 주문 조회</h2>
+    <form class="form" id="guest-form" action="login.html" method="post" data-guest-form>
+      {{ field({ id: 'guest-order', name: 'order', label: '주문번호', autocomplete: 'off', required: true }) }}
+      {{ field({ id: 'guest-phone', name: 'phone', label: '주문자 휴대전화', type: 'tel', inputmode: 'numeric', autocomplete: 'tel', required: true }) }}
+      {{ button('조회하기', { type: 'submit', variant: 'line', block: true }) }}
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block after %}
+{% call modal('reset-modal', '비밀번호 재설정') %}
+<p>가입한 이메일로 재설정 링크를 보내 드립니다.</p>
+<form class="form auth__reset" id="reset-form" action="login.html" method="post" data-reset-form>
+  {{ field({ id: 'reset-email', name: 'email', label: '이메일', type: 'email', inputmode: 'email', autocomplete: 'email', required: true }) }}
+  {{ button('링크 보내기', { type: 'submit', block: true }) }}
+</form>
+{% endcall %}
+{% endblock %}

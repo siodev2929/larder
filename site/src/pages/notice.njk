@@ -1,0 +1,65 @@
+---
+each: notices
+as: notice
+output: notice-{id}.html
+---
+{#- 공지사항 상세 (6-8). notices.json 은 최신순이라 loopInfo.next 가 더 오래된 글(이전 글), loopInfo.prev 가 더 새 글(다음 글).
+    [목록]은 이 글이 들어 있는 쪽(한 쪽 10건)으로 돌아간다. 본문: { type: 'p', text } | { type: 'ul', items } -#}
+{% extends "layouts/base.njk" %}
+{% from "components/breadcrumb.njk" import breadcrumb %}
+{% from "components/badge.njk" import badge %}
+{% from "components/button.njk" import button %}
+{% set title = notice.title %}
+{% set nav = "notices" %}
+{% set older = loopInfo.next %}
+{% set newer = loopInfo.prev %}
+{% set listPage = ((loopInfo.index / 10) | round(0, 'floor')) + 1 %}
+{% set listHref = 'notices.html' if listPage == 1 else 'notices-' + listPage + '.html' %}
+
+{% block content %}
+<article class="notice">
+  {{ breadcrumb([{ label: '공지사항', href: 'notices.html' }]) }}
+  <header class="notice__head">
+    <p class="notice__cat">{% if notice.pinned %}{{ badge('중요', 'solid') }} {% endif %}{{ badge(notice.category) }}</p>
+    <h1 class="notice__title">{{ notice.title }}</h1>
+    <p class="notice__date"><time class="num" datetime="{{ notice.date | replace('.', '-') }}">{{ notice.date }}</time></p>
+  </header>
+
+  <div class="notice__body measure">
+    {% for b in notice.body %}
+    {% if b.type == 'ul' %}
+    <ul class="notice__list">
+      {% for it in b.items %}
+      <li>{{ it }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>{{ b.text }}</p>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  <nav class="notice-nav" aria-label="이전 글·다음 글">
+    <ul class="notice-nav__list">
+      <li class="notice-nav__item">
+        <span class="notice-nav__label">이전 글</span>
+        {% if older %}
+        <a class="notice-nav__link" href="notice-{{ older.id }}.html">{{ older.title }}</a>
+        {% else %}
+        <span class="notice-nav__none">이전 글이 없습니다.</span>
+        {% endif %}
+      </li>
+      <li class="notice-nav__item">
+        <span class="notice-nav__label">다음 글</span>
+        {% if newer %}
+        <a class="notice-nav__link" href="notice-{{ newer.id }}.html">{{ newer.title }}</a>
+        {% else %}
+        <span class="notice-nav__none">다음 글이 없습니다.</span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+
+  <p class="notice__back">{{ button('목록', { variant: 'line', href: listHref }) }}</p>
+</article>
+{% endblock %}

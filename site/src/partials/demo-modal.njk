@@ -1,0 +1,5 @@
+{#- 데모 모달 (6-9). 여는 버튼에 data-modal-open="demo-modal" -#}
+{% from "components/modal.njk" import modal %}
+{% call modal('demo-modal', site.demoModal.title, [{ label: site.demoModal.ok, close: true }]) %}
+<p>{{ site.demoModal.body }}</p>
+{% endcall %}

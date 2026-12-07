@@ -1,0 +1,65 @@
+/* 탭 .tabs: role="tablist", 좌우 화살표 이동, 선택 탭은 아래 2px 먹색 선
+   스크립트가 없으면 탭 줄을 숨기고 묶음을 차례로 모두 보인다. */
+.tabs__list {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  border-bottom: var(--line-w) solid var(--color-line);
+  scrollbar-width: none;
+}
+
+.no-js .tabs__list {
+  display: none;
+}
+
+.tabs__tab {
+  flex: none;
+  min-height: var(--control-h);
+  margin-bottom: calc(var(--line-w) * -1);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--mark-w) solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font-weight: var(--weight-medium);
+  transition: color var(--dur), border-color var(--dur);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabs__tab:hover {
+    color: var(--color-ink);
+  }
+}
+
+.tabs__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tabs__panel {
+  padding-top: var(--space-8);
+}
+
+.no-js .tabs__panel + .tabs__panel {
+  margin-top: var(--space-8);
+  border-top: var(--line-w) solid var(--color-line);
+}
+
+/* 묶음 제목: 스크립트가 없을 때만 보이고, 있을 때는 스크린리더용 */
+.tabs__panel-title {
+  margin-bottom: var(--space-4);
+}
+
+.js .tabs__panel-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

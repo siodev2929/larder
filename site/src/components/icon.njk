@@ -1,0 +1,18 @@
+{#- 아이콘: 인라인 SVG 선 아이콘(1.5px 선, 24px 상자). 이름: menu, close, cart, user, chevron-down, chevron-left, chevron-right, check, minus, plus
+    호출: {{ icon('close') }} : 아이콘은 장식이므로 aria-hidden. 뜻은 버튼의 aria-label 이나 글자로 전한다.
+    둘째 인자는 덧붙일 클래스. 'icon--thin' 은 1px 선(헤더 아이콘 버튼). -#}
+{% macro icon(name, cls='') %}
+{%- set paths = {
+  'menu': 'M3 6h18M3 12h18M3 18h18',
+  'close': 'M6 6l12 12M18 6L6 18',
+  'cart': 'M3 4h2l2.2 11h11.6L21 7H6.4M9 20h.01M18 20h.01',
+  'user': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-3.6 3.6-5.5 7.5-5.5s6.9 1.9 7.5 5.5',
+  'chevron-down': 'M6 9l6 6 6-6',
+  'chevron-left': 'M15 6l-6 6 6 6',
+  'chevron-right': 'M9 6l6 6-6 6',
+  'check': 'M5 12.5l4.5 4.5L19 7.5',
+  'minus': 'M5 12h14',
+  'plus': 'M12 5v14M5 12h14'
+} -%}
+<svg class="icon{{ ' ' + cls if cls }}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}

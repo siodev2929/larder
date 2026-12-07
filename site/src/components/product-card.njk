@@ -1,0 +1,31 @@
+{#- 상품 카드 .product-card: 사진(4:5) → 이름 → 크기 → 가격. SOLD OUT·NEW 는 데이터(soldOut, isNew)로 정해진다.
+    호출: {{ productCard(product) }}  ·  첫 화면 안 카드: {{ productCard(product, { eager: true }) }}
+    옵션: heading 제목 수준(기본 3) · eager true 면 loading="lazy" 를 빼고 우선 불러옴 · sizes(srcset 크기)
+    목록 필터·정렬용 data-category / data-price / data-added 가 붙는다.
+    사진이 2장 이상이면 두 번째 사진을 겹쳐 두고 hover·focus 때 교차한다(.product-card--alt, 장식이라 alt=""). -#}
+{% from "components/badge.njk" import badge %}
+{% macro productCard(p, opts={}) %}
+{%- set h = opts.heading or 3 -%}
+{%- set img = p.images[0] if p.images and p.images.length else '' -%}
+{%- set img2 = p.images[1] if p.images and p.images.length > 1 and not p.soldOut else '' -%}
+{%- set sizes = opts.sizes or '(min-width: 1024px) 18rem, (min-width: 640px) 33vw, 50vw' -%}
+<article class="product-card{{ ' product-card--soldout' if p.soldOut }}{{ ' product-card--new' if p.isNew }}{{ ' product-card--alt' if img2 }}" data-category="{{ p.category }}" data-price="{{ p.price }}" data-added="{{ p.addedAt }}">
+  <div class="product-card__media">
+    {% if img %}
+    <img class="product-card__img" src="{{ img | photo600 | photo }}" srcset="{{ img | photo600 | photo }} 600w, {{ img | photo }} 1200w" sizes="{{ sizes }}" width="600" height="750" alt="{{ p.alts[0] if p.alts else '' }}"{{ ' loading="lazy"' | safe if not opts.eager }}>
+    {% endif %}
+    {% if img2 %}
+    <img class="product-card__img product-card__img--alt" src="{{ img2 | photo600 | photo }}" srcset="{{ img2 | photo600 | photo }} 600w, {{ img2 | photo }} 1200w" sizes="{{ sizes }}" width="600" height="750" alt="" loading="lazy">
+    {% endif %}
+    {% if p.isNew and not p.soldOut %}
+    {{ badge('NEW', 'solid', 'product-card__badge en') }}
+    {% endif %}
+    {% if p.soldOut %}
+    <span class="product-card__band en">SOLD OUT</span>
+    {% endif %}
+  </div>
+  <h{{ h }} class="product-card__name"><a class="product-card__link" href="product-{{ p.id }}.html">{{ p.name }}</a></h{{ h }}>
+  <p class="product-card__size">{{ p.size }}</p>
+  <p class="product-card__price">{% if p.soldOut %}<span class="en">SOLD OUT</span>{% else %}{{ p.price | won }}{% endif %}</p>
+</article>
+{% endmacro %}

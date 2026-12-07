@@ -1,0 +1,101 @@
+/* 표 .table: 머리 well 바탕, 줄 구분선. --stack: 640 미만에서 목록 형태 */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: var(--line-w) solid var(--color-ink);
+  font-size: var(--text-md);
+}
+
+.table__caption {
+  margin-bottom: var(--space-3);
+  text-align: left;
+  font-weight: var(--weight-medium);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--line-w) solid var(--color-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: var(--color-well);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.table__cell--num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table__cell--end {
+  text-align: right;
+}
+
+.table__cell--muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 639.98px) {
+  .table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table--stack,
+  .table--stack tbody,
+  .table--stack tr,
+  .table--stack th,
+  .table--stack td {
+    display: block;
+  }
+
+  .table--stack tr {
+    padding: var(--space-4) 0;
+    border-bottom: var(--line-w) solid var(--color-line);
+  }
+
+  .table--stack th,
+  .table--stack td {
+    padding: var(--space-1) 0;
+    border: 0;
+  }
+
+  /* 칸 이름을 앞에 붙임 (data-label) */
+  .table--stack td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 6rem;
+    margin-right: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .table--stack .table__cell--hide-sm {
+    display: none;
+  }
+
+  .table--stack td:empty {
+    display: none;
+  }
+
+  .table--stack .table__cell--end {
+    text-align: left;
+  }
+}

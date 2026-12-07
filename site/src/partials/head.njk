@@ -1,0 +1,15 @@
+{#- <head> 공통. 화면에서 title(화면 이름), description 을 {% set %} 으로 넘긴다. -#}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | {{ site.name }}</title>
+<meta name="description" content="{{ description or site.description }}">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+{#- 첫 그림 전에 no-js → js (shop.js 는 defer 라 그보다 늦을 수 있다. 00-core.js 도 같은 일을 한다) -#}
+<script>document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/, 'js');</script>
+{#- 헤더 글자가 들어 있는 글꼴 파일을 먼저 받는다 (build.mjs 의 pickPreloadFonts 가 고름, 최대 6개) -#}
+{% for f in fontPreload %}
+<link rel="preload" href="assets/fonts/{{ f }}" as="font" type="font/woff2" crossorigin>
+{% endfor %}
+<link rel="stylesheet" href="css/style.css">
+<script src="js/shop.js" defer></script>

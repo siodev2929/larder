@@ -1,0 +1,42 @@
+/* 분류 필터 .filter: 글자 버튼 줄, 선택은 aria-pressed="true" + 아래 2px 쪽빛 선, 모바일 가로 스크롤 */
+.filter {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.filter::-webkit-scrollbar {
+  display: none;
+}
+
+.filter__btn {
+  flex: none;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--mark-w) solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: color var(--dur), border-color var(--dur);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter__btn:hover {
+    color: var(--color-ink);
+  }
+}
+
+.filter__btn[aria-pressed="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.filter__btn:focus-visible {
+  outline-offset: -2px;
+}

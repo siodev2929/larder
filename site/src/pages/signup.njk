@@ -1,0 +1,73 @@
+{#- 회원가입 (6-5). 검증·전체 동의·중복 확인은 js/82-signup.js.
+    약관 내용 모달(<dialog>)은 약관 줄 바로 아래에 둔다. 스크립트가 있으면 showModal() 로 열리고,
+    없으면 auth.css 가 같은 내용을 그 자리에 펼쳐 보여 준다(내용이 숨지 않게). -#}
+{% extends "layouts/base.njk" %}
+{% from "components/field.njk" import field %}
+{% from "components/check.njk" import check %}
+{% from "components/button.njk" import button %}
+{% from "components/modal.njk" import modal %}
+{% from "components/desc-list.njk" import descList %}
+{% set title = "회원가입" %}
+
+{% set terms = [
+  { id: 'agree-service', label: '이용약관 (필수)', required: true, modal: 'terms-service', modalLabel: '이용약관 내용 보기' },
+  { id: 'agree-privacy', label: '개인정보 수집·이용 (필수)', required: true, modal: 'terms-privacy', modalLabel: '개인정보 수집·이용 내용 보기' },
+  { id: 'agree-age', label: '만 14세 이상입니다 (필수)', required: true },
+  { id: 'agree-news', label: '혜택·소식 알림 받기 (선택)', required: false }
+] %}
+
+{% block content %}
+<div class="auth auth--wide">
+  <h1 class="auth__title">회원가입</h1>
+
+  <form class="form auth__form" id="signup-form" action="signup.html" method="post" data-signup-form>
+    <fieldset class="terms" aria-describedby="terms-msg">
+      <legend class="form__legend">약관 동의</legend>
+      {{ check({ id: 'agree-all', name: 'agree-all', label: '전체 동의', cls: 'terms__all', attrs: { 'data-agree-all': true } }) }}
+      <div class="terms__list check-group">
+        {% for t in terms %}
+        {% set attrs = { 'data-agree': true } %}
+        {% if t.required %}{% set attrs = { 'data-agree': true, 'data-agree-required': true, 'aria-describedby': 'terms-msg' } %}{% endif %}
+        {% if t.modal %}
+        {% call check({ id: t.id, name: t.id, label: t.label, required: t.required, attrs: attrs }) %}{{ button('내용 보기', { variant: 'text', size: 'sm', cls: 'js-only', attrs: { 'data-modal-open': t.modal, 'aria-haspopup': 'dialog', 'aria-label': t.modalLabel } }) }}{% endcall %}
+        {% else %}
+        {{ check({ id: t.id, name: t.id, label: t.label, required: t.required, attrs: attrs }) }}
+        {% endif %}
+        {% endfor %}
+      </div>
+      <p class="field__msg terms__msg" id="terms-msg" aria-live="polite"></p>
+
+      <div class="terms-doc">
+      {% call modal('terms-service', '이용약관', [{ label: '확인', close: true }]) %}
+      <p>제1조 (목적) 이 약관은 라더가 운영하는 온라인 숍의 이용 조건과 절차를 정합니다.</p>
+      <p>제2조 (회원가입) 회원가입은 이용자가 약관에 동의하고 가입 양식을 제출하면 이루어집니다.</p>
+      <p>제3조 (주문과 결제) 주문은 결제가 끝난 때에 성립합니다.</p>
+      <p class="terms-doc__note">데모용 예시 조항입니다.</p>
+      {% endcall %}
+
+      {% call modal('terms-privacy', '개인정보 수집·이용', [{ label: '확인', close: true }]) %}
+      {{ descList([
+        { term: '수집 항목', desc: '이메일, 비밀번호, 이름, 휴대전화 번호' },
+        { term: '이용 목적', desc: '회원 식별, 주문 처리, 배송 안내' },
+        { term: '보관 기간', desc: '회원 탈퇴 시까지. 주문 정보는 관련 법에 따라 5년' }
+      ]) }}
+      <p class="terms-doc__note">데모용 예시 조항입니다.</p>
+      {% endcall %}
+      </div>
+    </fieldset>
+
+    <fieldset class="form auth__fields">
+      <legend class="form__legend">회원 정보</legend>
+      {{ field({ id: 'signup-email', name: 'email', label: '이메일', type: 'email', inputmode: 'email', autocomplete: 'email', required: true, btn: { label: '중복 확인', cls: 'js-only', attrs: { 'data-email-check': true, 'aria-controls': 'signup-email' } } }) }}
+      {{ field({ id: 'signup-password', name: 'password', label: '비밀번호', type: 'password', autocomplete: 'new-password', help: '8자 이상, 영문과 숫자를 함께 써 주세요.', required: true, toggle: true, attrs: { minlength: 8 } }) }}
+      {{ field({ id: 'signup-password2', name: 'password2', label: '비밀번호 확인', type: 'password', autocomplete: 'new-password', required: true, toggle: true }) }}
+      {{ field({ id: 'signup-name', name: 'name', label: '이름', autocomplete: 'name', required: true }) }}
+      {{ field({ id: 'signup-phone', name: 'phone', label: '휴대전화', type: 'tel', inputmode: 'numeric', autocomplete: 'tel', help: '숫자만 입력해 주세요.', required: true, attrs: { pattern: '01[0-9]{8,9}' } }) }}
+    </fieldset>
+
+    {{ button('가입하기', { type: 'submit', block: true }) }}
+  </form>
+
+  <p class="auth__foot">이미 회원이신가요? <a href="login.html">로그인</a></p>
+</div>
+{% endblock %}

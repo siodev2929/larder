@@ -1,0 +1,94 @@
+{#- 마이페이지 (6-6). 주문은 data/orders.json, 상품은 products.json 의 id 로 찾는다.
+    기간 필터의 "오늘"은 빌드 날짜가 아니라 data/demo.json 의 today (주문 목록의 data-today).
+    필터 동작은 js/90-mypage.js. 스크립트가 없으면 필터가 숨고 주문이 전부 보인다. -#}
+{% extends "layouts/base.njk" %}
+{% from "components/filter.njk" import filter %}
+{% from "components/badge.njk" import badge %}
+{% from "components/button.njk" import button %}
+{% from "components/empty.njk" import empty %}
+{% set title = "마이페이지" %}
+{% set nav = "mypage" %}
+{% set loggedIn = true %}
+
+{% block content %}
+<div class="mypage">
+  <div class="mypage__head">
+    <h1 class="mypage__title title-en">MY PAGE</h1>
+    <p class="mypage__member">
+      <span class="mypage__name">{{ demo.member.name }} 님</span>
+      <span class="mypage__email">{{ demo.member.email }}</span>
+      <a class="mypage__logout" href="login.html">로그아웃</a>
+    </p>
+  </div>
+
+  <div class="grid mypage__body">
+    <nav class="grid__item--md-3 mypage__nav" aria-label="마이페이지 메뉴">
+      <ul class="mypage__menu">
+        <li><a class="mypage__menu-link" href="mypage.html" aria-current="page">주문 내역</a></li>
+        <li><a class="mypage__menu-link" href="cart.html">장바구니</a></li>
+        <li><a class="mypage__menu-link" href="notices.html">공지사항</a></li>
+      </ul>
+    </nav>
+
+    <section class="grid__item--md-9 mypage__main" aria-labelledby="orders-title">
+      <div class="mypage__section-head">
+        <h2 class="mypage__section-title" id="orders-title">주문 내역</h2>
+        {{ filter('기간', [
+          { value: '1', label: '최근 1개월' },
+          { value: '3', label: '3개월' },
+          { value: '6', label: '6개월' },
+          { value: 'all', label: '전체' }
+        ], 'all', { id: 'order-filter' }) }}
+      </div>
+
+      <ol class="order-list" id="order-list" data-today="{{ demo.today }}">
+        {% for order in orders %}
+        {% set first = products | findBy('id', order.items[0].productId) %}
+        {% set more = order.items.length - 1 %}
+        {% set shipped = order.status == '배송 중' or order.status == '배송 완료' %}
+        <li class="order" data-date="{{ order.date }}">
+          <div class="order__head">
+            <dl class="order__meta">
+              <div class="order__meta-item">
+                <dt>주문일</dt>
+                <dd><time class="num" datetime="{{ order.date }}">{{ order.date | dotdate }}</time></dd>
+              </div>
+              <div class="order__meta-item">
+                <dt>주문번호</dt>
+                <dd class="num">{{ order.no }}</dd>
+              </div>
+            </dl>
+            {{ badge(order.status, 'muted' if order.status == '주문 취소' else 'line', 'order__status') }}
+          </div>
+          <div class="order__body">
+            <div class="order__media">
+              {% if first and first.images and first.images.length %}
+              <img class="order__img" src="{{ first.images[0] | photo600 | photo }}" width="600" height="750" alt="{{ first.alts[0] if first.alts else '' }}"{{ ' loading="lazy"' | safe if not loop.first }}>
+              {% endif %}
+            </div>
+            <div class="order__info">
+              <h3 class="order__name">
+                {% if first %}<a class="order__link" href="product-{{ first.id }}.html">{{ first.name }}</a>{% endif %}{% if more > 0 %} <span class="order__more">외 {{ more }}개</span>{% endif %}
+              </h3>
+              <p class="order__total"><span class="order__label">결제 금액</span> <span class="num">{{ order.total | won }}</span></p>
+              {% if order.eta and order.status == '배송 중' %}
+              {% set eta = order.eta.split('-') %}
+              <p class="order__eta">{{ eta[1] | int }}월 {{ eta[2] | int }}일 도착 예정</p>
+              {% endif %}
+            </div>
+            <div class="order__actions">
+              {% if shipped %}
+              {{ button('다시 담기', { variant: 'line', size: 'sm', href: 'cart.html' }) }}
+              {% endif %}
+              {{ button('문의하기', { variant: 'text', size: 'sm', href: 'mailto:' + site.cs.email + '?subject=' + order.no }) }}
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+
+      {{ empty('이 기간에는 주문 내역이 없습니다.', null, { id: 'order-empty', hidden: true }) }}
+    </section>
+  </div>
+</div>
+{% endblock %}

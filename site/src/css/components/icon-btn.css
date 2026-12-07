@@ -1,0 +1,61 @@
+/* 아이콘 버튼 .icon-btn: 2.75rem 정사각 누름 영역 + 가운데 24px 선 아이콘. 링크(<a>)와 버튼(<button>) 둘 다.
+   뜻은 aria-label 로 전한다(필수). 현재 위치는 aria-current="page" → 아이콘 아래 2px 쪽빛 선.
+   .icon-btn__count: 아이콘 오른쪽 위 수량 배지(먹색 사각, 숫자는 aria-label 에도 들어 있으므로 aria-hidden). */
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: color var(--dur), transform var(--dur-press) var(--ease-out);
+}
+
+/* 눌림(M1): 0.94 */
+.icon-btn:active:not(:disabled) {
+  transform: scale(var(--press-scale-sm));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    color: var(--color-accent);
+  }
+}
+
+.icon-btn:active {
+  color: var(--color-accent-press);
+}
+
+.icon-btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--space-2) 0;
+  border-bottom: var(--mark-w) solid var(--color-accent);
+}
+
+.icon-btn__count {
+  position: absolute;
+  top: var(--space-1);
+  right: 0;
+  min-width: var(--count-size);
+  height: var(--count-size);
+  padding: 0 var(--space-1);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-size: var(--text-xs);
+  line-height: var(--count-size);
+  font-weight: var(--weight-medium);
+  text-align: center;
+  transition: background-color var(--dur);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover .icon-btn__count {
+    background: var(--color-accent);
+  }
+}

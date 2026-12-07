@@ -1,0 +1,27 @@
+/* 상품 목록 products.html: 분류 필터 + 정렬 줄. 그리드는 components/product-card.css 의 .product-grid */
+.products-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-8);
+  border-bottom: var(--line-w) solid var(--color-line);
+}
+
+.products-bar .filter {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.products-bar__sort {
+  flex: none;
+  width: 10rem;
+  margin-bottom: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .products-bar__sort {
+    margin-bottom: 0;
+  }
+}

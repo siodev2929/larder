@@ -1,0 +1,12 @@
+{#- 접이식 안내 .disclosure: <details>/<summary>. 스크립트 없이 열고 닫힌다. 여러 개를 이어 두면 위아래 선이 한 줄로 이어진다.
+    호출: {% call disclosure('배송 안내') %} ...내용... {% endcall %}
+    옵션: open true 면 처음부터 열림 · cls 추가 클래스 -#}
+{% from "components/icon.njk" import icon %}
+{% macro disclosure(summary, opts={}) %}
+<details class="disclosure{{ ' ' + opts.cls if opts.cls }}"{{ ' open' if opts.open }}>
+  <summary class="disclosure__summary">{{ summary }}{{ icon('chevron-down', 'disclosure__icon') }}</summary>
+  <div class="disclosure__body">
+    {{ caller() }}
+  </div>
+</details>
+{% endmacro %}

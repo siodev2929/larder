@@ -1,0 +1,234 @@
+---
+each: products
+as: product
+output: product-{id}.html
+---
+{#- 상품 상세 (설계서 6-2). products.json 한 건마다 product-{id}.html 한 장.
+    데이터에서 읽는 것: name category price size material origin care summary description[] careList[] handmade
+                       optionLabel options[] images[] alts[] soldOut  (선택: sizes[{ label, size }] 크기 표 여러 줄)
+    스크립트(62-product.js): 사진 바꾸기, 수량에 따른 합계, 장바구니 담기 모달, 640 미만 아래 줄 숨기기
+    배치(2차 개선 U7): .product 격자 안에 사진(gallery) · 구매 칸(info) · 탭과 상세 사진(detail).
+      1024 이상: 왼쪽 7칸에 사진 → 탭 → 상세 사진이 세로로, 오른쪽 5칸 구매 칸이 sticky 로 따라온다.
+      640~1023: 사진 | 구매 칸 반반, 그 아래 탭이 가득. 640 미만: 사진 → 구매 칸 → 탭 한 단.
+    구매 칸 아래 접이식 안내 두 개(U8): 배송 안내 · 교환·반품 안내(가게 정보표 값 그대로, 스크립트 없이 동작). -#}
+{% extends "layouts/base.njk" %}
+{% from "components/breadcrumb.njk" import breadcrumb %}
+{% from "components/button.njk" import button %}
+{% from "components/select.njk" import select %}
+{% from "components/stepper.njk" import stepper %}
+{% from "components/desc-list.njk" import descList %}
+{% from "components/tabs.njk" import tabs, tabPanel %}
+{% from "components/table.njk" import table %}
+{% from "components/modal.njk" import modal %}
+{% from "components/bottom-bar.njk" import bottomBar %}
+{% from "components/product-card.njk" import productCard %}
+{% from "components/disclosure.njk" import disclosure %}
+{% set title = product.name %}
+{% set description = product.summary %}
+{% set nav = product.category %}
+{% set bodyClass = "has-bottom-bar" %}
+{% set images = product.images or [] %}
+{% set hasOptions = product.options and product.options.length %}
+{% set optionLabel = product.optionLabel or '옵션' %}
+{#- 장바구니(cart.json)에 이미 있는 이 상품의 줄(옵션 이름, 옵션이 없으면 빈 글자). 담기 때 새 줄이면 헤더 배지 숫자가 1 늘어난다. -#}
+{% set inCart = [] %}
+{% for it in (cart.items if cart and cart.items else []) %}{% if it.productId == product.id %}{% set _ = inCart.push(it.option or '') %}{% endif %}{% endfor %}
+
+{#- 같은 분류의 다른 상품 최대 4개. 모자라도 다른 분류로 채우지 않는다(칸이 비면 왼쪽부터). -#}
+{% set related = [] %}
+{% for p in products | whereEq('category', product.category) | whereNot('id', product.id) %}
+  {% if related.length < 4 %}{% set _ = related.push(p) %}{% endif %}
+{% endfor %}
+
+{#- 크기 표: sizes 가 있으면 여러 줄, 없으면 상품 한 줄 -#}
+{% set sizeRows = [] %}
+{% if product.sizes and product.sizes.length %}
+  {% for s in product.sizes %}{% set _ = sizeRows.push([s.label, s.size]) %}{% endfor %}
+  {% set sizeHead = [optionLabel, '크기'] %}
+{% else %}
+  {% set _ = sizeRows.push([product.name, product.size]) %}
+  {% set sizeHead = ['상품', '크기'] %}
+{% endif %}
+
+{% block content %}
+{{ breadcrumb([{ label: '상품', href: 'products.html' }, { label: product.category, href: 'products.html?cat=' + product.category }]) }}
+
+<div class="product" data-product data-price="{{ product.price }}" data-name="{{ product.name }}" data-in-cart="{{ inCart | dump }}"{{ ' data-soldout' if product.soldOut }}>
+  <div class="product__gallery">
+    <div class="product-gallery">
+      <div class="product-gallery__main">
+        {% if images.length %}
+        <img class="product-gallery__img" id="product-photo" src="{{ images[0] | photo }}" srcset="{{ images[0] | photo600 | photo }} 600w, {{ images[0] | photo }} 1200w" sizes="(min-width: 1024px) 44rem, (min-width: 640px) 50vw, 100vw" width="1200" height="1500" alt="{{ product.alts[0] if product.alts and product.alts[0] else product.name }}" fetchpriority="high">
+        {% endif %}
+        {% if product.soldOut %}
+        <span class="product-gallery__band en">SOLD OUT</span>
+        {% endif %}
+      </div>
+      {% if images.length > 1 %}
+      <ul class="product-gallery__thumbs js-only">
+        {% for img in images %}
+        {% set alt = product.alts[loop.index0] if product.alts and product.alts[loop.index0] else product.name %}
+        <li>
+          <button class="product-gallery__thumb" type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="product-photo" data-thumb data-src="{{ img | photo }}" data-srcset="{{ img | photo600 | photo }} 600w, {{ img | photo }} 1200w" data-alt="{{ alt }}">
+            <img class="product-gallery__thumb-img" src="{{ img | photo600 | photo }}" width="600" height="750" alt="{{ alt }}">
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="product__info">
+    <div class="product-buy">
+      <p class="product-buy__category">{{ product.category }}</p>
+      <h1 class="product-buy__name">{{ product.name }}</h1>
+      <p class="product-buy__price">{{ product.price | won }}</p>
+      {% if product.summary %}
+      <p class="product-buy__summary">{{ product.summary }}</p>
+      {% endif %}
+
+      {{ descList([
+        { term: '크기', desc: product.size },
+        { term: '소재', desc: product.material },
+        { term: '만든 곳', desc: product.origin },
+        { term: '관리', desc: product.care }
+      ], '', 'product-buy__spec') }}
+
+      {% if product.soldOut %}
+      <div class="product-buy__actions" data-buy-actions>
+        {{ button('SOLD OUT', { block: true, disabled: true, cls: 'btn--en' }) }}
+        <p class="product-buy__restock">재입고 소식은 <a href="notices.html">공지사항</a>에 올립니다.</p>
+      </div>
+      {% else %}
+      <div class="product-buy__choose">
+        {% if hasOptions %}
+        {{ select({ id: 'product-option', name: 'option', label: optionLabel, options: product.options }) }}
+        {% endif %}
+        {{ stepper({ id: 'product-qty' }) }}
+      </div>
+
+      <p class="product-buy__total">
+        <span class="product-buy__total-label">합계</span>
+        <span class="product-buy__total-amount num" id="product-total" aria-live="polite">{{ product.price | won }}</span>
+      </p>
+
+      <div class="product-buy__actions btn-row" data-buy-actions>
+        {{ button('장바구니 담기', { variant: 'line', attrs: { 'data-add-cart': true } }) }}
+        {{ button('바로 구매', { attrs: { 'data-modal-open': 'demo-modal' } }) }}
+      </div>
+      {% endif %}
+
+      <div class="product-buy__more">
+        {% call disclosure('배송 안내') %}
+        {{ descList([
+          { term: '배송비', desc: site.shipping.feeText },
+          { term: '출고', desc: site.shipping.dispatchText }
+        ], 'plain') }}
+        {% endcall %}
+        {% call disclosure('교환·반품 안내') %}
+        {{ descList([
+          { term: '교환·반품', desc: site.returns.text },
+          { term: '개체차', desc: site.returns.variance },
+          { term: '파손', desc: site.returns.damage }
+        ], 'plain') }}
+        {% endcall %}
+      </div>
+    </div>
+  </div>
+
+<div class="product__detail product-detail">
+  {% set tabItems = [{ key: 'info', label: '상세 정보' }, { key: 'size', label: '크기·관리' }, { key: 'ship', label: '배송·교환' }] %}
+  {% call tabs('product-tabs', '상품 정보', tabItems) %}
+    {% call tabPanel('product-tabs', tabItems[0]) %}
+    <div class="product-detail__text measure flow">
+      {% for para in product.description %}
+      <p>{{ para }}</p>
+      {% endfor %}
+    </div>
+    {% if images.length > 1 %}
+    <div class="product-detail__photos">
+      {% for img in images.slice(1) %}
+      <div class="product-detail__photo">
+        <img src="{{ img | photo }}" srcset="{{ img | photo600 | photo }} 600w, {{ img | photo }} 1200w" sizes="(min-width: 1024px) 44rem, 100vw" width="1200" height="1500" alt="{{ product.alts[loop.index] if product.alts and product.alts[loop.index] else product.name }}" loading="lazy">
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endcall %}
+
+    {% call tabPanel('product-tabs', tabItems[1]) %}
+    <div class="product-detail__cols">
+      <div class="product-detail__col">
+        <h3 class="product-detail__sub">크기</h3>
+        {{ table({ caption: '크기', captionHidden: true, head: sizeHead, rows: sizeRows }) }}
+      </div>
+      <div class="product-detail__col">
+        <h3 class="product-detail__sub">관리 방법</h3>
+        <ul class="product-detail__list">
+          {% for c in product.careList %}
+          <li>{{ c }}</li>
+          {% endfor %}
+        </ul>
+        {% if product.category == '그릇' %}
+        <p class="product-detail__note">{{ site.returns.variance }}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endcall %}
+
+    {% call tabPanel('product-tabs', tabItems[2]) %}
+    {{ descList([
+      { term: '배송비', desc: site.shipping.feeText },
+      { term: '출고', desc: site.shipping.dispatchText },
+      { term: '교환·반품', desc: site.returns.text },
+      { term: '개체차', desc: site.returns.variance },
+      { term: '파손', desc: site.returns.damage },
+      { term: '고객센터', desc: { html: '<a class="num" href="tel:' + site.cs.tel + '">' + (site.cs.phone | replace('-', '‑')) + '</a>, <a href="mailto:' + site.cs.email + '">' + site.cs.email + '</a>, ' + site.cs.hours } }
+    ], '', 'product-detail__ship measure') }}
+    {% endcall %}
+  {% endcall %}
+</div>
+</div>
+
+{% if related.length %}
+<section class="section product-related" aria-labelledby="related-title">
+  <h2 class="section__title" id="related-title">같은 분류의 상품</h2>
+  <ul class="product-grid">
+    {% for p in related %}
+    <li>{{ productCard(p) }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block after %}
+<div class="js-only">
+  {% call bottomBar({ price: product.price | won, id: 'buy-bar' }) %}
+    {% if product.soldOut %}
+    {{ button('SOLD OUT', { disabled: true, cls: 'btn--en' }) }}
+    {% else %}
+    {{ button('장바구니 담기', { variant: 'line', attrs: { 'data-add-cart': true } }) }}
+    {{ button('바로 구매', { attrs: { 'data-modal-open': 'demo-modal' } }) }}
+    {% endif %}
+  {% endcall %}
+</div>
+
+{% if not product.soldOut %}
+{% call modal('cart-added', '장바구니에 담았습니다', [
+  { label: '계속 둘러보기', variant: 'line', close: true },
+  { label: '장바구니 보기', href: 'cart.html' }
+]) %}
+<p class="cart-added__name">{{ product.name }}</p>
+<dl class="desc-list desc-list--plain cart-added__meta">
+  {% if hasOptions %}
+  <dt class="desc-list__term">{{ optionLabel }}</dt>
+  <dd class="desc-list__desc" id="cart-added-option">{{ product.options[0] }}</dd>
+  {% endif %}
+  <dt class="desc-list__term">수량</dt>
+  <dd class="desc-list__desc num" id="cart-added-qty" data-unit="개">1개</dd>
+</dl>
+{% endcall %}
+{% endif %}
+{% endblock %}

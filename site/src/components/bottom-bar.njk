@@ -1,0 +1,21 @@
+{#- 아래 붙는 줄 .bottom-bar (640 미만에서만 보임). 쓰는 화면은 base 레이아웃에 bodyClass = 'has-bottom-bar' 를 넘긴다.
+    호출:
+    {% call bottomBar({ price: product.price | won, id: 'buy-bar' }) %}
+      {{ button('장바구니 담기', { variant: 'line' }) }}{{ button('바로 구매', { attrs: { 'data-modal-open': 'demo-modal' } }) }}
+    {% endcall %}
+    opts: price 왼쪽 글자 · priceLabel 금액 위 작은 이름표 · priceId 금액 칸 id(스크립트가 바꿀 때) · label 줄 이름(aria-label) · id -#}
+{% macro bottomBar(opts={}) %}
+<div class="bottom-bar"{% if opts.id %} id="{{ opts.id }}"{% endif %}{% if opts.label %} role="region" aria-label="{{ opts.label }}"{% endif %}>
+  {% if opts.price and opts.priceLabel %}
+  <p class="bottom-bar__sum">
+    <span class="bottom-bar__label">{{ opts.priceLabel }}</span>
+    <span class="bottom-bar__price"{% if opts.priceId %} id="{{ opts.priceId }}"{% endif %}>{{ opts.price }}</span>
+  </p>
+  {% elif opts.price %}
+  <p class="bottom-bar__price"{% if opts.priceId %} id="{{ opts.priceId }}"{% endif %}>{{ opts.price }}</p>
+  {% endif %}
+  <div class="bottom-bar__actions">
+    {{ caller() if caller }}
+  </div>
+</div>
+{% endmacro %}

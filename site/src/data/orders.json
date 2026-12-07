@@ -1,0 +1,67 @@
+[
+  {
+    "no": "20261205-0412",
+    "date": "2026-12-05",
+    "status": "배송 중",
+    "eta": "2026-12-08",
+    "items": [
+      {
+        "productId": "p02",
+        "qty": 1
+      },
+      {
+        "productId": "p10",
+        "qty": 2
+      }
+    ],
+    "shipping": 3000,
+    "total": 43000
+  },
+  {
+    "no": "20261128-0187",
+    "date": "2026-11-28",
+    "status": "배송 완료",
+    "items": [
+      {
+        "productId": "p06",
+        "qty": 2
+      }
+    ],
+    "shipping": 3000,
+    "total": 21000
+  },
+  {
+    "no": "20261009-0033",
+    "date": "2026-10-09",
+    "status": "주문 취소",
+    "items": [
+      {
+        "productId": "p08",
+        "qty": 1
+      }
+    ],
+    "shipping": 3000,
+    "total": 41000
+  },
+  {
+    "no": "20260815-0009",
+    "date": "2026-08-15",
+    "status": "배송 완료",
+    "items": [
+      {
+        "productId": "p01",
+        "qty": 2
+      },
+      {
+        "productId": "p11",
+        "qty": 1
+      },
+      {
+        "productId": "p12",
+        "qty": 2
+      }
+    ],
+    "shipping": 0,
+    "total": 92000
+  }
+]

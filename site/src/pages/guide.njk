@@ -1,0 +1,583 @@
+{% extends "layouts/doc.njk" %}
+{% from "components/button.njk" import button %}
+{% from "components/field.njk" import field %}
+{% from "components/select.njk" import select %}
+{% from "components/check.njk" import check %}
+{% from "components/stepper.njk" import stepper %}
+{% from "components/product-card.njk" import productCard %}
+{% from "components/badge.njk" import badge %}
+{% from "components/tabs.njk" import tabs, tabPanel %}
+{% from "components/filter.njk" import filter %}
+{% from "components/pagination.njk" import pageNav %}
+{% from "components/modal.njk" import modal %}
+{% from "components/table.njk" import table %}
+{% from "components/notice-bar.njk" import noticeBar %}
+{% from "components/empty.njk" import empty %}
+{% from "components/breadcrumb.njk" import breadcrumb %}
+{% from "components/desc-list.njk" import descList %}
+{% from "components/announce-bar.njk" import announceBar %}
+{% from "components/disclosure.njk" import disclosure %}
+{% from "components/icon.njk" import icon %}
+{% set title = "컴포넌트 가이드" %}
+{% set docNav = "guide" %}
+
+{#- 토큰 쓰임 (설계서 2절·3절 표 그대로) -#}
+{% set colorUse = {
+  '--color-bg': '바탕',
+  '--color-well': '사진 자리 바탕, 표 머리, 요약 상자',
+  '--color-line': '구분선, 입력칸 밖의 얇은 선',
+  '--color-line-strong': '입력칸·체크박스 테두리',
+  '--color-ink': '본문·제목, 채운 버튼 바탕',
+  '--color-muted': '보조 글자',
+  '--color-on-ink': '먹색 위 글자',
+  '--color-accent': '본문 속 링크, 포커스 테두리, 선택된 탭·필터 표시, 버튼 hover',
+  '--color-accent-press': '버튼 눌림',
+  '--color-danger': '오류 문구·오류 테두리, 삭제 확인',
+  '--color-ok': '통과 문구',
+  '--color-scrim': '모달 뒤 가림막'
+} %}
+{% set textUse = {
+  '--text-xs': '배지, 표 보조',
+  '--text-sm': '보조 글자, 크기 표기, 도움말, 푸터',
+  '--text-md': '본문, 입력값, 버튼, 상품 이름',
+  '--text-lg': '상세 가격 옆 글자, 소제목',
+  '--text-xl': '섹션 제목(h2), 상세 가격',
+  '--text-2xl': '페이지 제목(h1). 640px 미만에서는 1.5'
+} %}
+
+{% set groups = [
+  { id: 'g-color', label: '색' },
+  { id: 'g-text', label: '글자 크기' },
+  { id: 'g-space', label: '간격' },
+  { id: 'g-button', label: '버튼' },
+  { id: 'g-icon-btn', label: '아이콘 버튼' },
+  { id: 'g-field', label: '입력칸' },
+  { id: 'g-check', label: '체크박스·라디오' },
+  { id: 'g-select', label: '셀렉트' },
+  { id: 'g-stepper', label: '수량' },
+  { id: 'g-card', label: '상품 카드' },
+  { id: 'g-badge', label: '배지' },
+  { id: 'g-tabs', label: '탭' },
+  { id: 'g-filter', label: '분류 필터' },
+  { id: 'g-pagination', label: '페이지 번호' },
+  { id: 'g-modal', label: '모달' },
+  { id: 'g-table', label: '표' },
+  { id: 'g-notice', label: '알림 줄' },
+  { id: 'g-announce', label: '안내 띠' },
+  { id: 'g-disclosure', label: '접이식 안내' },
+  { id: 'g-empty', label: '빈 상태' },
+  { id: 'g-breadcrumb', label: '경로' },
+  { id: 'g-dl', label: '정보 목록' },
+  { id: 'g-motion', label: '움직임' }
+] %}
+
+{% set sample = products[0] %}
+{% set plain = (products | whereNot('soldOut', true) | whereNot('isNew', true))[0] %}
+{% set fresh = (products | whereEq('isNew', true) | whereNot('soldOut', true))[0] %}
+{% set sold = (products | whereEq('soldOut', true))[0] %}
+{#- 사진 2장(hover·focus 때 두 번째 사진으로 교차) 예: plain 이 사진 1장이면 따로 하나 더 보인다 -#}
+{% set altList = [] %}
+{% for p in products %}{% if not p.soldOut and p.images.length > 1 and p.id != plain.id %}{% set _ = altList.push(p) %}{% endif %}{% endfor %}
+{% set alt = altList[0] if (plain.images.length < 2 and altList.length) else none %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-head__title">컴포넌트 가이드</h1>
+</div>
+
+<div class="guide">
+  <nav class="guide__toc" aria-label="묶음 목차">
+    <ol class="guide__toc-list">
+      {% for g in groups %}
+      <li><a class="guide__toc-link" href="#{{ g.id }}">{{ g.label }}</a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <div class="guide__body">
+    {# ---------- 색 ---------- #}
+    <section class="section guide__group" id="g-color" aria-labelledby="g-color-title">
+      <h2 class="section__title" id="g-color-title">색</h2>
+      <p class="guide__classes"><code>src/css/tokens.css</code></p>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead>
+            <tr><th scope="col">색</th><th scope="col">변수</th><th scope="col">값</th><th scope="col">쓰임</th></tr>
+          </thead>
+          <tbody>
+            {% for c in tokens.color %}
+            <tr>
+              <td data-label="색"><span class="swatch swatch{{ c.name | replace('--color', '-') }}"></span></td>
+              <td data-label="변수"><code>{{ c.name }}</code></td>
+              <td data-label="값" class="table__cell--muted">{{ c.value }}</td>
+              <td data-label="쓰임">{{ colorUse[c.name] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {# ---------- 글자 크기 ---------- #}
+    <section class="section guide__group" id="g-text" aria-labelledby="g-text-title">
+      <h2 class="section__title" id="g-text-title">글자 크기</h2>
+      <p class="guide__classes"><code>IBM Plex Sans KR</code> 400 · 500 · 600</p>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead>
+            <tr><th scope="col">변수</th><th scope="col">크기 / 줄 간격</th><th scope="col">쓰임</th></tr>
+          </thead>
+          <tbody>
+            {% for t in tokens.text %}
+            {% set key = t.name | replace('--text-', '') %}
+            <tr>
+              <td data-label="변수"><code>{{ t.name }}</code></td>
+              <td data-label="크기 / 줄 간격" class="table__cell--num">{{ t.value }} / {{ tokens.leading[key] }}</td>
+              <td data-label="쓰임"><span class="type-sample type-sample--{{ key }}">{{ textUse[t.name] }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {# ---------- 간격 ---------- #}
+    <section class="section guide__group" id="g-space" aria-labelledby="g-space-title">
+      <h2 class="section__title" id="g-space-title">간격</h2>
+      <p class="guide__classes">rem, 4·8 배수</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th scope="col">변수</th><th scope="col">값</th><th scope="col"><span class="sr-only">보기</span></th></tr>
+          </thead>
+          <tbody>
+            {% for s in tokens.space %}
+            <tr>
+              <td><code>{{ s.name }}</code></td>
+              <td class="table__cell--num">{{ s.value }}</td>
+              <td><span class="space-bar space-bar{{ s.name | replace('--space', '-') }}"></span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {# ---------- 버튼 ---------- #}
+    <section class="section guide__group" id="g-button" aria-labelledby="g-button-title">
+      <h2 class="section__title" id="g-button-title">버튼</h2>
+      <p class="guide__classes"><code>.btn</code> <code>.btn--solid</code> <code>.btn--line</code> <code>.btn--text</code> <code>.btn--sm</code> <code>.btn--block</code> <code>disabled</code> <code>aria-disabled="true"</code> <code>:hover</code> <code>:active</code></p>
+      <div class="guide__matrix guide__matrix--4">
+        {% for v in [{ key: 'solid', label: '채움', text: '바로 구매' }, { key: 'line', label: '선', text: '장바구니 담기' }, { key: 'text', label: '글자', text: '선택 삭제' }] %}
+        <div class="guide__cell">
+          <p class="guide__label">{{ v.label }} · 기본</p>
+          {{ button(v.text, { variant: v.key }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">{{ v.label }} · 작게</p>
+          {{ button(v.text, { variant: v.key, size: 'sm' }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">{{ v.label }} · 가득</p>
+          {{ button(v.text, { variant: v.key, block: true }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">{{ v.label }} · 비활성</p>
+          {{ button(v.text, { variant: v.key, disabled: true }) }}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# ---------- 아이콘 버튼 ---------- #}
+    <section class="section guide__group" id="g-icon-btn" aria-labelledby="g-icon-btn-title">
+      <h2 class="section__title" id="g-icon-btn-title">아이콘 버튼</h2>
+      <p class="guide__classes"><code>.icon-btn</code> <code>.icon-btn__count</code> <code>.icon--thin</code> <code>aria-label</code> <code>aria-current="page"</code></p>
+      <div class="guide__matrix guide__matrix--4">
+        <div class="guide__cell">
+          <p class="guide__label">계정</p>
+          <a class="icon-btn" href="login.html" aria-label="로그인">{{ icon('user', 'icon--thin') }}</a>
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">장바구니 · 수량</p>
+          <a class="icon-btn" href="cart.html" aria-label="장바구니 3">{{ icon('cart', 'icon--thin') }}<span class="icon-btn__count num" aria-hidden="true">3</span></a>
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">현재 위치</p>
+          <a class="icon-btn" href="mypage.html" aria-label="마이페이지" aria-current="page">{{ icon('user', 'icon--thin') }}</a>
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">메뉴 · 버튼</p>
+          <button class="icon-btn" type="button" aria-label="메뉴">{{ icon('menu', 'icon--thin') }}</button>
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 입력칸 ---------- #}
+    <section class="section guide__group" id="g-field" aria-labelledby="g-field-title">
+      <h2 class="section__title" id="g-field-title">입력칸</h2>
+      <p class="guide__classes"><code>.field</code> <code>.field--error</code> <code>.field--ok</code> <code>.field--with-btn</code> <code>.field__help</code> <code>.field__msg</code> <code>aria-invalid="true"</code> <code>aria-describedby</code></p>
+      <div class="guide__matrix guide__matrix--2">
+        <div class="guide__cell">
+          <p class="guide__label">기본</p>
+          {{ field({ id: 'g-email', name: 'email', label: '이메일', type: 'email', autocomplete: 'email', inputmode: 'email' }) }}
+        </div>
+        <div class="guide__cell guide__cell--focus">
+          <p class="guide__label">포커스</p>
+          {{ field({ id: 'g-password', name: 'password', label: '비밀번호', type: 'password', autocomplete: 'new-password', help: '8자 이상, 영문과 숫자를 함께 써 주세요.', toggle: true }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">오류</p>
+          {{ field({ id: 'g-email-error', name: 'email2', label: '이메일', type: 'email', value: 'help@larder', error: '이메일 주소를 확인해 주세요.' }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">통과 · 옆 버튼</p>
+          {{ field({ id: 'g-email-ok', name: 'email3', label: '이메일', type: 'email', value: site.cs.email, ok: '사용할 수 있는 이메일입니다.', btn: { label: '중복 확인' } }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">비활성</p>
+          {{ field({ id: 'g-name', name: 'name', label: '이름', value: '홍길동', disabled: true }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">도움말</p>
+          {{ field({ id: 'g-phone', name: 'phone', label: '휴대전화', type: 'tel', inputmode: 'numeric', autocomplete: 'tel', help: '숫자만 입력해 주세요.' }) }}
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 체크·라디오 ---------- #}
+    <section class="section guide__group" id="g-check" aria-labelledby="g-check-title">
+      <h2 class="section__title" id="g-check-title">체크박스·라디오</h2>
+      <p class="guide__classes"><code>.check</code> <code>.check__input</code> <code>.check__label</code> <code>.check__aside</code> <code>.check-group</code></p>
+      <div class="guide__matrix guide__matrix--2">
+        <fieldset class="guide__cell check-group">
+          <legend class="guide__label">체크박스</legend>
+          {{ check({ id: 'g-c1', name: 'keep', label: '로그인 상태 유지' }) }}
+          {% call check({ id: 'g-c2', name: 'terms', label: '이용약관 (필수)', checked: true }) %}{{ button('내용 보기', { variant: 'text', size: 'sm', attrs: { 'data-modal-open': 'g-terms-modal', 'aria-haspopup': 'dialog' } }) }}{% endcall %}
+          {{ check({ id: 'g-c3', name: 'news', label: '혜택·소식 알림 받기 (선택)', disabled: true }) }}
+          {{ check({ id: 'g-c4', name: 'age', label: '만 14세 이상입니다 (필수)', checked: true, disabled: true }) }}
+        </fieldset>
+        <fieldset class="guide__cell check-group">
+          <legend class="guide__label">라디오</legend>
+          {{ check({ type: 'radio', id: 'g-r1', name: 'period', value: '1', label: '최근 1개월', checked: true }) }}
+          {{ check({ type: 'radio', id: 'g-r2', name: 'period', value: '3', label: '3개월' }) }}
+          {{ check({ type: 'radio', id: 'g-r3', name: 'period', value: '6', label: '6개월', disabled: true }) }}
+        </fieldset>
+      </div>
+    </section>
+
+    {# ---------- 셀렉트 ---------- #}
+    <section class="section guide__group" id="g-select" aria-labelledby="g-select-title">
+      <h2 class="section__title" id="g-select-title">셀렉트</h2>
+      <p class="guide__classes"><code>.select</code> <code>.select__input</code> <code>.select--sm</code></p>
+      <div class="guide__matrix guide__matrix--3">
+        <div class="guide__cell">
+          {{ select({ id: 'g-sort', label: '정렬', options: [{ value: 'new', label: '신상품순' }, { value: 'low', label: '낮은 가격순' }, { value: 'high', label: '높은 가격순' }] }) }}
+        </div>
+        <div class="guide__cell">
+          {{ select({ id: 'g-option', label: '색', options: ['흰색', '먹색'], selected: '먹색' }) }}
+        </div>
+        <div class="guide__cell">
+          {{ select({ id: 'g-option-off', label: '크기', options: ['중', '대'], disabled: true }) }}
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 수량 ---------- #}
+    <section class="section guide__group" id="g-stepper" aria-labelledby="g-stepper-title">
+      <h2 class="section__title" id="g-stepper-title">수량</h2>
+      <p class="guide__classes"><code>.stepper</code> <code>.stepper--sm</code> <code>data-stepper</code> (1~99)</p>
+      <div class="guide__matrix guide__matrix--3">
+        <div class="guide__cell">
+          <p class="guide__label">기본</p>
+          {{ stepper({ id: 'g-qty' }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">작게</p>
+          {{ stepper({ id: 'g-qty-sm', name: 'qty-sm', value: 2, size: 'sm' }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">99</p>
+          {{ stepper({ id: 'g-qty-max', name: 'qty-max', value: 99 }) }}
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 상품 카드 ---------- #}
+    <section class="section guide__group" id="g-card" aria-labelledby="g-card-title">
+      <h2 class="section__title" id="g-card-title">상품 카드</h2>
+      <p class="guide__classes"><code>.product-card</code> <code>.product-card--alt</code> <code>.product-card--soldout</code> <code>.product-card--new</code> <code>.product-grid</code></p>
+      <ul class="product-grid">
+        {% if alt %}<li>{{ productCard(alt, { eager: true }) }}</li>{% endif %}
+        {% if plain %}<li>{{ productCard(plain, { eager: true }) }}</li>{% endif %}
+        {% if fresh %}<li>{{ productCard(fresh, { eager: true }) }}</li>{% endif %}
+        {% if sold %}<li>{{ productCard(sold, { eager: true }) }}</li>{% endif %}
+      </ul>
+    </section>
+
+    {# ---------- 배지 ---------- #}
+    <section class="section guide__group" id="g-badge" aria-labelledby="g-badge-title">
+      <h2 class="section__title" id="g-badge-title">배지</h2>
+      <p class="guide__classes"><code>.badge--line</code> <code>.badge--solid</code> <code>.badge--muted</code></p>
+      <div class="guide__row">
+        {{ badge('배송 준비 중') }}
+        {{ badge('배송 중') }}
+        {{ badge('배송 완료') }}
+        {{ badge('주문 취소', 'muted') }}
+        {{ badge('입고') }}
+        {{ badge('NEW', 'solid', 'en') }}
+        {{ badge('중요', 'solid') }}
+      </div>
+    </section>
+
+    {# ---------- 탭 ---------- #}
+    <section class="section guide__group" id="g-tabs" aria-labelledby="g-tabs-title">
+      <h2 class="section__title" id="g-tabs-title">탭</h2>
+      <p class="guide__classes"><code>.tabs</code> <code>role="tablist"</code> <code>data-tabs</code></p>
+      {% set tabItems = [{ key: 'info', label: '상세 정보' }, { key: 'care', label: '크기·관리' }, { key: 'ship', label: '배송·교환' }] %}
+      {% call tabs('g-tabs-demo', '상품 정보', tabItems) %}
+        {% call tabPanel('g-tabs-demo', tabItems[0], 3) %}
+          <div class="flow measure">
+            {% for para in sample.description %}<p>{{ para }}</p>{% endfor %}
+          </div>
+        {% endcall %}
+        {% call tabPanel('g-tabs-demo', tabItems[1], 3) %}
+          <div class="flow measure">
+            {{ descList([{ term: '크기', desc: sample.size }]) }}
+            <ul class="guide__bullets">{% for c in sample.careList %}<li>{{ c }}</li>{% endfor %}</ul>
+            {% if sample.handmade %}<p>{{ site.returns.variance }}</p>{% endif %}
+          </div>
+        {% endcall %}
+        {% call tabPanel('g-tabs-demo', tabItems[2], 3) %}
+          <div class="measure">
+            {{ descList([
+              { term: '배송비', desc: site.shipping.feeText },
+              { term: '출고', desc: site.shipping.dispatchText },
+              { term: '교환·반품', desc: site.returns.text },
+              { term: '개체차', desc: site.returns.variance },
+              { term: '파손', desc: site.returns.damage }
+            ]) }}
+          </div>
+        {% endcall %}
+      {% endcall %}
+    </section>
+
+    {# ---------- 분류 필터 ---------- #}
+    <section class="section guide__group" id="g-filter" aria-labelledby="g-filter-title">
+      <h2 class="section__title" id="g-filter-title">분류 필터</h2>
+      <p class="guide__classes"><code>.filter</code> <code>.filter__btn</code> <code>aria-pressed="true"</code> <code>data-filter</code></p>
+      {% set allCats = ['전체'] %}
+      {{ filter('분류', allCats.concat(site.categories), '전체', { id: 'g-filter-demo' }) }}
+    </section>
+
+    {# ---------- 페이지 번호 ---------- #}
+    <section class="section guide__group" id="g-pagination" aria-labelledby="g-pagination-title">
+      <h2 class="section__title" id="g-pagination-title">페이지 번호</h2>
+      <p class="guide__classes"><code>.pagination</code> <code>aria-current="page"</code> <code>aria-disabled="true"</code></p>
+      {% set pg1 = { href: 'notices.html', n: 1 } %}
+      {% set pg2 = { href: 'notices-2.html', n: 2 } %}
+      <div class="guide__matrix guide__matrix--2">
+        <div class="guide__cell">
+          <p class="guide__label">1쪽</p>
+          {{ pageNav({ prev: null, next: pg2, pages: [{ n: 1, href: pg1.href, current: true }, { n: 2, href: pg2.href }] }, '페이지 번호 1쪽') }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">2쪽</p>
+          {{ pageNav({ prev: pg1, next: null, pages: [{ n: 1, href: pg1.href }, { n: 2, href: pg2.href, current: true }] }, '페이지 번호 2쪽') }}
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 모달 ---------- #}
+    <section class="section guide__group" id="g-modal" aria-labelledby="g-modal-title">
+      <h2 class="section__title" id="g-modal-title">모달</h2>
+      <p class="guide__classes"><code>.modal</code> <code>&lt;dialog&gt;</code> <code>data-modal-open="id"</code> <code>data-modal-close</code></p>
+      <div class="btn-row btn-row--start">
+        {{ button('주문하기', { attrs: { 'data-modal-open': 'demo-modal', 'aria-haspopup': 'dialog' } }) }}
+        {{ button('장바구니 담기', { variant: 'line', attrs: { 'data-modal-open': 'g-cart-modal', 'aria-haspopup': 'dialog' } }) }}
+        {{ button('이용약관', { variant: 'text', attrs: { 'data-modal-open': 'g-terms-modal', 'aria-haspopup': 'dialog' } }) }}
+      </div>
+    </section>
+
+    {# ---------- 표 ---------- #}
+    <section class="section guide__group" id="g-table" aria-labelledby="g-table-title">
+      <h2 class="section__title" id="g-table-title">표</h2>
+      <p class="guide__classes"><code>.table</code> <code>.table--stack</code> <code>td[data-label]</code></p>
+      {% set rows = [] %}
+      {% for n in notices | sort(true, false, 'id') %}
+        {% if loop.index <= 3 %}
+          {% set _ = rows.push([
+            { html: badge('중요', 'solid') if n.pinned else badge(n.category) },
+            { html: '<a href="notice-' + n.id + '.html">' + (n.title | escape) + '</a>' },
+            { html: '<span class="num">' + n.date + '</span>', cls: 'table__cell--muted' }
+          ]) %}
+        {% endif %}
+      {% endfor %}
+      {{ table({ caption: '공지사항', head: ['분류', '제목', '날짜'], rows: rows, stack: true }) }}
+    </section>
+
+    {# ---------- 알림 줄 ---------- #}
+    <section class="section guide__group" id="g-notice" aria-labelledby="g-notice-title">
+      <h2 class="section__title" id="g-notice-title">알림 줄</h2>
+      <p class="guide__classes"><code>.notice-bar--info</code> <code>.notice-bar--error</code></p>
+      <div class="flow">
+        {{ noticeBar((8000 | won) + ' 더 담으면 배송비가 무료입니다.') }}
+        {{ noticeBar('배송비 무료입니다.') }}
+        {{ noticeBar('주문할 상품을 선택해 주세요.', { type: 'error' }) }}
+      </div>
+    </section>
+
+    {# ---------- 안내 띠 ---------- #}
+    <section class="section guide__group" id="g-announce" aria-labelledby="g-announce-title">
+      <h2 class="section__title" id="g-announce-title">안내 띠</h2>
+      <p class="guide__classes"><code>.announce-bar</code> <code>.announce-bar__part</code> <code>partials/header.njk</code></p>
+      {{ announceBar(site.announce) }}
+    </section>
+
+    {# ---------- 접이식 안내 ---------- #}
+    <section class="section guide__group" id="g-disclosure" aria-labelledby="g-disclosure-title">
+      <h2 class="section__title" id="g-disclosure-title">접이식 안내</h2>
+      <p class="guide__classes"><code>.disclosure</code> <code>&lt;details&gt;</code> <code>&lt;summary&gt;</code> <code>open</code></p>
+      <div class="guide__matrix guide__matrix--2">
+        <div class="guide__cell">
+          <p class="guide__label">닫힘 · 열림</p>
+          {% call disclosure('배송 안내') %}
+          {{ descList([
+            { term: '배송비', desc: site.shipping.feeText },
+            { term: '출고', desc: site.shipping.dispatchText }
+          ], 'plain') }}
+          {% endcall %}
+          {% call disclosure('교환·반품 안내', { open: true }) %}
+          {{ descList([
+            { term: '교환·반품', desc: site.returns.text },
+            { term: '개체차', desc: site.returns.variance },
+            { term: '파손', desc: site.returns.damage }
+          ], 'plain') }}
+          {% endcall %}
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 빈 상태 ---------- #}
+    <section class="section guide__group" id="g-empty" aria-labelledby="g-empty-title">
+      <h2 class="section__title" id="g-empty-title">빈 상태</h2>
+      <p class="guide__classes"><code>.empty</code></p>
+      {{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }) }}
+    </section>
+
+    {# ---------- 경로 ---------- #}
+    <section class="section guide__group" id="g-breadcrumb" aria-labelledby="g-breadcrumb-title">
+      <h2 class="section__title" id="g-breadcrumb-title">경로</h2>
+      <p class="guide__classes"><code>.breadcrumb</code> <code>&lt;nav aria-label="현재 위치"&gt;</code></p>
+      {{ breadcrumb([{ label: '상품', href: 'products.html' }, { label: sample.category, href: 'products.html?cat=' + sample.category }]) }}
+    </section>
+
+    {# ---------- 정보 목록 ---------- #}
+    <section class="section guide__group" id="g-dl" aria-labelledby="g-dl-title">
+      <h2 class="section__title" id="g-dl-title">정보 목록</h2>
+      <p class="guide__classes"><code>.desc-list</code> <code>.desc-list--plain</code> <code>.desc-list--end</code> <code>.box</code></p>
+      <div class="guide__matrix guide__matrix--2">
+        <div class="guide__cell">
+          {{ descList([
+            { term: '크기', desc: sample.size },
+            { term: '소재', desc: sample.material },
+            { term: '만든 곳', desc: sample.origin },
+            { term: '관리', desc: sample.care }
+          ]) }}
+        </div>
+        <div class="guide__cell box">
+          {{ descList([
+            { term: '상품 금액', desc: 42000 | won },
+            { term: '배송비', desc: site.shipping.fee | won },
+            { term: '결제 예정 금액', desc: (42000 + site.shipping.fee) | won, total: true }
+          ], 'plain end') }}
+        </div>
+      </div>
+    </section>
+
+    {# ---------- 움직임 (설계서 14) ---------- #}
+    <section class="section guide__group" id="g-motion" aria-labelledby="g-motion-title">
+      <h2 class="section__title" id="g-motion-title">움직임</h2>
+      <p class="guide__classes"><code>src/css/tokens.css</code> <code>transform</code> <code>opacity</code> <code>prefers-reduced-motion</code></p>
+      <p class="guide__note">방금 한 일에 대한 대답과 화면이 바뀐 걸 알리는 데만 쓴다. transform·opacity 만 움직이고(접이식 높이만 예외), 닫힘은 열림보다 빠르다. hover 움직임은 마우스가 있는 기기에서만, 키보드로 한 동작에는 움직임이 없다.</p>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <caption class="sr-only">이징·시간 토큰</caption>
+          <thead>
+            <tr><th scope="col">이름</th><th scope="col">값</th><th scope="col">쓰임</th></tr>
+          </thead>
+          <tbody>
+            {% for t in tokens.motion %}
+            <tr>
+              <td data-label="이름"><code>{{ t.name }}</code></td>
+              <td data-label="값" class="table__cell--muted">{{ t.value }}</td>
+              <td data-label="쓰임">{{ t.comment }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <caption class="sr-only">움직임 크기 토큰 (동작 줄이기에서는 움직이지 않음으로 바뀜)</caption>
+          <thead>
+            <tr><th scope="col">이름</th><th scope="col">값</th><th scope="col">쓰임</th></tr>
+          </thead>
+          <tbody>
+            {% for t in tokens.move %}
+            <tr>
+              <td data-label="이름"><code>{{ t.name }}</code></td>
+              <td data-label="값" class="table__cell--muted">{{ t.value }}</td>
+              <td data-label="쓰임">{{ t.comment }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="guide__note">동작 줄이기를 켜면 자리 이동·크기 변화(눌림, 모달 창 시작 자리, 모바일 메뉴 밀림, 접이식 높이·꺾쇠 회전, 배지)는 빠지고 투명도·색 전환은 남는다. 화면 사이 교차(M8)는 꺼진다.</p>
+      <div class="guide__matrix guide__matrix--2">
+        <div class="guide__cell">
+          <p class="guide__label">눌림 (버튼 0.97 · 아이콘 버튼·수량 0.94)</p>
+          <div class="btn-row btn-row--start">
+            {{ button('눌러 보기') }}
+            {{ button('눌러 보기', { variant: 'line' }) }}
+            <button class="icon-btn" type="button" aria-label="메뉴 (예시)">{{ icon('menu', 'icon--thin') }}</button>
+          </div>
+          {{ stepper({ id: 'g-motion-qty', name: 'motion-qty', value: 2, size: 'sm' }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">모달 (열림 240ms · 닫힘 180ms)</p>
+          {{ button('모달 열기', { variant: 'line', attrs: { 'data-modal-open': 'g-cart-modal', 'aria-haspopup': 'dialog' } }) }}
+        </div>
+        <div class="guide__cell">
+          <p class="guide__label">접이식 (높이 0 → 자기 높이)</p>
+          {% call disclosure('배송 안내') %}
+          {{ descList([
+            { term: '배송비', desc: site.shipping.feeText },
+            { term: '출고', desc: site.shipping.dispatchText }
+          ], 'plain') }}
+          {% endcall %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block after %}
+{% call modal('g-cart-modal', '장바구니에 담았습니다', [
+  { label: '계속 둘러보기', variant: 'line', close: true },
+  { label: '장바구니 보기', href: 'cart.html' }
+]) %}
+{% set added = [{ term: '상품', desc: sample.name }] %}
+{% if sample.options and sample.options.length %}{% set _ = added.push({ term: sample.optionLabel, desc: sample.options[0] }) %}{% endif %}
+{% set _ = added.push({ term: '수량', desc: '1' }) %}
+{{ descList(added, 'plain') }}
+{% endcall %}
+{% call modal('g-terms-modal', '이용약관', [{ label: '확인', close: true }], { wide: true }) %}
+<p>제1조 (목적) 이 약관은 라더가 운영하는 온라인 숍의 이용 조건과 절차를 정합니다.</p>
+<p>제2조 (회원가입) 회원가입은 이용자가 약관에 동의하고 가입 양식을 제출하면 이루어집니다.</p>
+<p>제3조 (주문과 결제) 주문은 결제가 끝난 때에 성립합니다.</p>
+<p class="guide__note">데모용 예시 조항입니다.</p>
+{% endcall %}
+{% endblock %}

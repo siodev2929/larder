@@ -1,0 +1,41 @@
+{#- 상품 목록 (설계서 6-1)
+    - 처음 순서는 "신상품순"(addedAt 내림차순). 스크립트(60-products.js)가 분류·정렬을 바꾸고 ?cat= 으로 시작 분류를 정한다.
+    - 스크립트가 없으면 필터·정렬이 숨고 전체가 이 순서대로 보인다(제목·소개도 "전체 상품").
+    - 머리: h1(분류 이름) + 개수 + 소개 한 줄. 분류를 바꾸면 셋 다 바뀐다(2차 개선 U4). -#}
+{% extends "layouts/base.njk" %}
+{% from "components/breadcrumb.njk" import breadcrumb %}
+{% from "components/filter.njk" import filter %}
+{% from "components/select.njk" import select %}
+{% from "components/product-card.njk" import productCard %}
+{% from "components/empty.njk" import empty %}
+{% set title = "전체 상품" %}
+{% set nav = "전체" %}
+{% set list = products | sort(true, false, 'addedAt') %}
+
+{% block content %}
+{{ breadcrumb([{ label: '상품' }]) }}
+<div class="page-head">
+  <h1 class="page-head__title" id="products-title" data-all-label="전체 상품">전체 상품</h1>
+  <p class="page-head__meta" id="products-count" data-unit="개">{{ list | length }}개</p>
+  <p class="page-head__lead" id="products-lead">{{ site.categoryIntro['전체 상품'] }}</p>
+</div>
+{#- 분류별 소개 한 줄(site.json categoryIntro). 스크립트가 분류를 바꿀 때 제목 아래 문구를 이것으로 바꾼다. -#}
+<script type="application/json" id="products-intros">{{ site.categoryIntro | dump | safe }}</script>
+
+<div class="products-bar js-only">
+  {{ filter('분류', ['전체'].concat(site.categories), '전체', { id: 'product-filter' }) }}
+  {{ select({ id: 'product-sort', label: '정렬', labelHidden: true, size: 'sm', cls: 'products-bar__sort', options: [
+    { value: 'new', label: '신상품순' },
+    { value: 'low', label: '낮은 가격순' },
+    { value: 'high', label: '높은 가격순' }
+  ] }) }}
+</div>
+
+<ul class="product-grid" id="product-list" data-product-list>
+  {% for p in list %}
+  <li data-index="{{ loop.index0 }}">{{ productCard(p, { heading: 2, eager: loop.index <= 4 }) }}</li>
+  {% endfor %}
+</ul>
+
+{{ empty('이 분류에는 지금 상품이 없습니다.', { label: '전체 상품 보기', href: 'products.html', attrs: { 'data-filter-reset': true } }, { id: 'products-empty', hidden: true }) }}
+{% endblock %}

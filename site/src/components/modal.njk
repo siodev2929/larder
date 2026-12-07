@@ -1,0 +1,32 @@
+{#- 모달 .modal: <dialog> + showModal() (10-modal.js). Esc·가림막 클릭·닫기 버튼으로 닫히고, 연 버튼으로 포커스가 돌아간다.
+    여는 버튼: 아무 요소에 data-modal-open="모달id" (예: {{ button('주문하기', { attrs: { 'data-modal-open': 'demo-modal' } }) }})
+    닫는 버튼: 모달 안에서 data-modal-close
+    호출:
+    {% call modal('cart-added', '장바구니에 담았습니다', [
+      { label: '계속 둘러보기', variant: 'line', close: true },
+      { label: '장바구니 보기', href: 'cart.html' }
+    ]) %} <p>본문</p> {% endcall %}
+    actions: { label, variant(기본 solid), href, close(true 면 닫기 버튼), attrs }. opts.wide 넓은 모달 · opts.cls 추가 클래스 -#}
+{% from "components/icon.njk" import icon %}
+{% from "components/button.njk" import button %}
+{% macro modal(id, title, actions=[], opts={}) %}
+<dialog class="modal{{ ' modal--wide' if opts.wide }}{{ ' ' + opts.cls if opts.cls }}" id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 class="modal__title" id="{{ id }}-title">{{ title }}</h2>
+      <button class="modal__close" type="button" aria-label="닫기" data-modal-close>{{ icon('close') }}</button>
+    </div>
+    <div class="modal__body">
+      {{ caller() if caller }}
+    </div>
+    {% if actions.length %}
+    <div class="modal__actions">
+      {% for a in actions %}
+      {% set extra = { 'data-modal-close': true } if a.close else {} %}
+      {{ button(a.label, { variant: a.variant or 'solid', href: a.href, attrs: (a.attrs or extra) }) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</dialog>
+{% endmacro %}

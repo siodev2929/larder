@@ -1,0 +1,115 @@
+{#- 장바구니 (설계서 6-3). 처음 상태는 cart.json(items: productId, option, qty)을 products.json 과 이어 서버가 계산한 것처럼 그린다.
+    - 품절 상품이 담겨 있으면 선택할 수 없고 금액에서 빠진다. products.json 에 없는 id 는 건너뛴다.
+    - 스크립트(70-cart.js): 수량·선택·삭제에 따른 다시 계산, 무료 배송 안내, 빈 상태 전환, 640 미만 아래 줄
+    - 안내 문구는 아래 data-text-* 에 두고 스크립트가 {amount} {name} {을} 자리만 채운다. -#}
+{% extends "layouts/base.njk" %}
+{% from "components/button.njk" import button %}
+{% from "components/check.njk" import check %}
+{% from "components/stepper.njk" import stepper %}
+{% from "components/desc-list.njk" import descList %}
+{% from "components/notice-bar.njk" import noticeBar %}
+{% from "components/empty.njk" import empty %}
+{% from "components/bottom-bar.njk" import bottomBar %}
+{% set title = "장바구니" %}
+{% set nav = "cart" %}
+{% set bodyClass = "has-bottom-bar" %}
+
+{#- 줄 만들기: 상품을 찾고 줄 금액 계산 -#}
+{% set lines = [] %}
+{% for it in (cart.items if cart and cart.items else []) %}
+  {% set p = products | findBy('id', it.productId) %}
+  {% if p %}
+    {% set qty = it.qty if it.qty and it.qty > 0 else 1 %}
+    {% set _ = lines.push({ product: p, option: it.option, qty: qty, total: 0 if p.soldOut else p.price * qty }) %}
+  {% endif %}
+{% endfor %}
+{% set subtotal = lines | sum('total') %}
+{% set buyable = lines | selectattr('total') %}
+{% set fee = 0 if (subtotal >= site.shipping.freeOver or subtotal == 0) else site.shipping.fee %}
+{% set shipText = ('배송비 무료입니다.' if subtotal >= site.shipping.freeOver else ((site.shipping.freeOver - subtotal) | won) + ' 더 담으면 배송비가 무료입니다.') %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-head__title title-en">CART</h1>
+</div>
+
+{% if lines.length %}
+<div class="cart" id="cart" data-cart
+  data-fee="{{ site.shipping.fee }}"
+  data-free-over="{{ site.shipping.freeOver }}"
+  data-text-remain="{amount} 더 담으면 배송비가 무료입니다."
+  data-text-free="배송비 무료입니다."
+  data-text-select="주문할 상품을 선택해 주세요."
+  data-text-removed="{name}{을} 장바구니에서 뺐습니다.">
+  <div class="cart__list">
+    <div class="cart-tools js-only">
+      {{ check({ id: 'cart-all', name: 'all', label: '전체 선택', checked: buyable.length > 0, disabled: buyable.length == 0 }) }}
+      {{ button('선택 삭제', { variant: 'text', size: 'sm', attrs: { 'data-cart-remove-selected': true } }) }}
+    </div>
+
+    <ul class="cart-list">
+      {% for line in lines %}
+      {% set p = line.product %}
+      {% set lid = 'cart-line-' + loop.index %}
+      <li class="cart-item{{ ' cart-item--soldout' if p.soldOut }}" data-cart-item data-price="{{ p.price }}" data-name="{{ p.name }}"{{ ' data-soldout' if p.soldOut }}>
+        <div class="check cart-item__check js-only">
+          <input class="check__input" type="checkbox" id="{{ lid }}-check" name="select-{{ loop.index }}"{{ ' checked' if not p.soldOut }}{{ ' disabled' if p.soldOut }} data-cart-check>
+          <label class="check__label sr-only" for="{{ lid }}-check">{{ p.name }}{{ ' ' + line.option if line.option }}</label>
+        </div>
+        <a class="cart-item__media" href="product-{{ p.id }}.html" tabindex="-1" aria-hidden="true">
+          {% if p.images and p.images.length %}
+          <img class="cart-item__img" src="{{ p.images[0] | photo600 | photo }}" width="600" height="750" alt="">
+          {% endif %}
+        </a>
+        <div class="cart-item__info">
+          <p class="cart-item__name" id="{{ lid }}-name"><a href="product-{{ p.id }}.html">{{ p.name }}</a></p>
+          {% if line.option %}
+          <p class="cart-item__option">{{ line.option }}</p>
+          {% endif %}
+        </div>
+        <div class="cart-item__qty">
+          {% if p.soldOut %}
+          <p class="cart-item__soldout en">SOLD OUT</p>
+          {% else %}
+          {{ stepper({ id: lid + '-qty', name: 'qty-' + loop.index, value: line.qty, size: 'sm', labelHidden: true }) }}
+          {% endif %}
+        </div>
+        <p class="cart-item__amount num" data-line-total>{% if p.soldOut %}<span class="en">SOLD OUT</span>{% else %}{{ line.total | won }}{% endif %}</p>
+        <div class="cart-item__remove js-only">
+          {{ button('삭제', { variant: 'text', size: 'sm', attrs: { 'data-cart-remove': true, 'aria-describedby': lid + '-name' } }) }}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <aside class="cart__summary" aria-label="결제 요약">
+    <div class="cart-summary">
+      {{ noticeBar(shipText if subtotal > 0 else '', { live: true, id: 'cart-ship-notice' }) }}
+      {{ descList([
+        { term: '상품 금액', desc: subtotal | won, descId: 'cart-subtotal' },
+        { term: '배송비', desc: fee | won, descId: 'cart-fee' },
+        { term: '결제 예정 금액', desc: (subtotal + fee) | won, descId: 'cart-total', total: true }
+      ], 'plain end', 'cart-summary__dl') }}
+      <p class="cart-summary__msg" id="cart-select-msg" aria-live="polite">{{ '주문할 상품을 선택해 주세요.' if subtotal == 0 }}</p>
+      <div data-order-actions>
+        {{ button('주문하기', { block: true, disabled: subtotal == 0, attrs: { 'data-modal-open': 'demo-modal', 'data-cart-order': true } }) }}
+      </div>
+      {{ button('계속 둘러보기', { variant: 'text', href: 'products.html', cls: 'cart-summary__more' }) }}
+    </div>
+  </aside>
+</div>
+{% endif %}
+
+{{ empty('장바구니가 비어 있습니다.', { label: '상품 보러 가기', href: 'products.html' }, { id: 'cart-empty', hidden: lines.length > 0 }) }}
+{% endblock %}
+
+{% block after %}
+{% if lines.length %}
+<div class="js-only">
+  {% call bottomBar({ price: (subtotal + fee) | won, priceLabel: '결제 예정 금액', priceId: 'cart-bar-total', id: 'cart-bar' }) %}
+    {{ button('주문하기', { disabled: subtotal == 0, attrs: { 'data-modal-open': 'demo-modal', 'data-cart-order': true } }) }}
+  {% endcall %}
+</div>
+{% endif %}
+{% endblock %}
